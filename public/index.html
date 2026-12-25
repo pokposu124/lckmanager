@@ -290,6 +290,11 @@ dialog:has(.teamRoster){width:min(1160px,96vw);padding:0}.teamRoster{margin:0}.t
 .mobileBoard .bans>div:after{top:50%;width:80%}
 .mobileBoard .centerDraft #champions{min-height:72px}
 .mobileBoard .centerDraft .filters button{padding:5px 4px}
+#champions button.draftPending{outline:2px solid #70e5cd;background:#24483f}
+#champions .champPortrait{display:inline-block;position:relative;vertical-align:middle}
+#champions .banX{position:absolute;inset:0;display:grid;place-items:center;color:#ff4058;font:bold 42px/1 sans-serif;text-shadow:0 1px 5px #000,0 0 4px #000;pointer-events:none}
+#draftConfirm{display:flex;justify-content:center;align-items:center;gap:8px;min-height:38px}
+#draftConfirm button{background:#70e5cd;color:#091421}
 </style>
 <div id="error"></div><main></main><dialog></dialog>
 <script type=module>
@@ -315,6 +320,7 @@ import {pool} from './data.mjs'
 const root=document.querySelector('main'),modal=document.querySelector('dialog')
 const token=/^\w[\w-]{30,50}$/.test(localStorage.cupKey||"")?localStorage.cupKey:localStorage.cupKey= Array.from(crypto.getRandomValues(new Uint8Array(20)),x=>x.toString(16).padStart(2,'0')).join('')
 let currentView,watching,pageKey
+let pendingDraftPick=null,pendingDraftKey=null
 let v=-1,s,busy=false,deadline=0,phase=null
 function tick(){
  const box=document.getElementById('draftTime')
@@ -373,6 +379,7 @@ async function sync(cmd,value){
  return
  }
  if(v!==d.version){s=d.s;phase=(d.clock?.swap||d.clock?.shared)?d.clock.key:null;deadline=d.clock?performance.now()+d.clock.end-d.now:0;render(d);filterChamps();tick();v=d.version}
+  if(cmd==='choose'){pendingDraftPick=null;pendingDraftKey=null}
  document.querySelector('#error').textContent=''
  }catch(e){document.querySelector('#error').textContent=e.message}finally{busy=false
  setTimeout(promptTrade,0)
@@ -420,6 +427,15 @@ document.onclick=e=>{
  hideTrait()
  const el=e.target.closest('button');if(!el)return
  const {c,x}=el.dataset
+ if(c==='choose'&&document.getElementById('champions')?.closest('.arena')){
+ const a=action(s),key=[currentView?.roundId,s.year,s.live?.id,currentView?.clock?.key,a.owner,s.live?.bans?.length,s.live?.picks?.length,a.ban?'ban':'pick'].join('|')
+ if(!a.options.includes(x))return
+ pendingDraftPick=x;pendingDraftKey=key;filterChamps();return
+ }
+ if(c==='confirmDraftPick'){
+ if(!pendingDraftPick)return
+ return sync('choose',pendingDraftPick)
+ }
  if(c==='roomReady'&&x==='yes'){
  const name=document.getElementById('coachInput').value.trim()
  if(!/^[가-힣a-zA-Z0-9 _-]{1,12}$/.test(name))return alert('감독 이름은 한글, 영문, 숫자, 공백, _, -를 사용해 1~12자로 입력하세요.')
@@ -1183,13 +1199,15 @@ function scout(opponent){
 let page=0
 function draftControls(m,a,me,can){
  const select=a.ban||!can?'': '<select aria-label="픽할 선수" id="pos">'+s.teams[me].players.map((p,i)=>m.bySide[a.side][i]?'':'<option value="'+i+'">'+p.role+' '+p.name+'</option>').join('')+'</select>'
- return '<div>'+select+' <input id="search" placeholder="챔피언 검색"></div>'+filters()+'<div id="champions" data-can="'+Number(can)+'"></div><div id="pages"></div>'
+ return '<div>'+select+' <input id="search" placeholder="챔피언 검색"></div>'+filters()+'<div id="champions" data-can="'+Number(can)+'"></div><div id="pages"></div><div id="draftConfirm"></div>'
 }
 function filterChamps(){
  const search=document.getElementById('search')
  if(!search||search.closest?.('[hidden]'))return
  const pos=document.getElementById('pos'),a=action(s),grid=document.getElementById('champions')
  const mastery=pos?s.teams[a.owner].players[Number(pos.value)].mastery:{}
+ const draftKey=[currentView?.roundId,s.year,s.live?.id,currentView?.clock?.key,a.owner,s.live?.bans?.length,s.live?.picks?.length,a.ban?'ban':'pick'].join('|')
+ if(pendingDraftKey!==draftKey||!a.options.includes(pendingDraftPick)||grid.dataset.can==='0'){pendingDraftPick=null;pendingDraftKey=null}
  const cols=Math.max(3,Math.floor(grid.clientWidth/76)),rows=Math.max(1,Math.floor(grid.clientHeight/70)),size=cols*rows
  const patch=s.turn?.patch||[]
  const featured=pos?patch[Number(pos.value)]||[]:roleFilter?patch[lanes.indexOf(roleFilter)]||[]:patch.flat()
@@ -1199,8 +1217,15 @@ function filterChamps(){
  grid.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))'
  grid.style.gridTemplateRows='repeat('+rows+',minmax(0,1fr))'
  grid.style.setProperty('--pic',Math.min(58,Math.max(20,Math.floor(grid.clientHeight/rows)-28))+'px')
- grid.innerHTML=list.slice(page*size,(page+1)*size).map(c=>btn('choose',c,portrait(c)+c+(mastery[c]?' +'+mastery[c]:pos?' −1':''),featured.includes(c)?'hot':c in mastery?'gold':'',grid.dataset.can==='0'||!a.options.includes(c)||!!deadline&&deadline<=performance.now())).join('')||'검색 결과 없음'
+ grid.innerHTML=list.slice(page*size,(page+1)*size).map(c=>{
+ const pending=pendingDraftPick===c,banMark=pending&&a.ban
+ const image=banMark?'<span class="champPortrait">'+portrait(c)+'<i class="banX" aria-hidden="true">×</i></span>':portrait(c)
+ const label=image+c+(mastery[c]?' +'+mastery[c]:pos?' −1':'')
+ const cls=(featured.includes(c)?'hot':c in mastery?'gold':'')+(pending?' draftPending':'')
+ return btn('choose',c,label,cls,grid.dataset.can==='0'||!a.options.includes(c)||!!deadline&&deadline<=performance.now())
+ }).join('')||'검색 결과 없음'
  document.getElementById('pages').innerHTML=btn('page',-1,'‹ 이전','',!page)+'　'+(page+1)+' / '+total+'　'+btn('page',1,'다음 ›','',page===total-1)
+ document.getElementById('draftConfirm').innerHTML=pendingDraftPick?'<span>선택 대기 · '+(a.ban?'밴':'픽')+' '+pendingDraftPick+'</span>'+btn('confirmDraftPick','', '선택 확정','hot',!!deadline&&deadline<=performance.now()):''
  document.querySelectorAll('.slot').forEach(el=>el.classList.toggle('selected',!!pos&&el.dataset.team===a.owner&&el.dataset.lane===pos.value))
 }
 document.onchange=e=>{
