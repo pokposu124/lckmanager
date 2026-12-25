@@ -330,7 +330,7 @@ function tick(){
  counter.textContent=phase?clock(Math.ceil(left/1000)):Math.ceil(left/1000)+'초'
  box.style.setProperty('--remaining',Math.min(100,left/(currentView?.clock?.swap?200:phase?1200:300))+'%')
  box.classList.toggle('urgent',left<=5000)
- if(!left)document.querySelectorAll('#swapPanel button,#champions button,#tactics button,[data-c=confirmPlan]').forEach(b=>b.disabled=true)
+ if(!left)document.querySelectorAll('#swapPanel button,#champions button,#tactics button,#draftConfirm button,[data-c=confirmPlan]').forEach(b=>b.disabled=true)
 }
 let removed=false,bodyRead=false
 let askedMarket='',askedDeals=new Set()
