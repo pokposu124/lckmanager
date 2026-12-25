@@ -1,0 +1,37 @@
+if(new URL(req.url).pathname!='/api')return env.ASSETS.fetch(req)
+const payload=req.method==='POST'?await req.json():{}
+const token=payload.session??req.headers.get('x-lck-session')
+if(typeof token!=='string'||!/^\w[\w-]{30,50}$/.test(token))return new Response(null,{status:401})
+const reading=req.method==='GET'||payload.cmd==='read'
+const sql=q=>env.DB.prepare(q)
+const pack=data=>new Response(new Response(JSON.stringify(data)).body.pipeThrough(new CompressionStream('gzip'))).arrayBuffer()
+const load=()=>sql('SELECT * FROM league WHERE id=1').first()
+let row=await load().catch(async e=>{
+ if(!String(e).includes('no such table'))throw e
+ await sql('CREATE TABLE IF NOT EXISTS league(id INTEGER PRIMARY KEY,v INTEGER,data BLOB)').run()
+ return load()
+})
+let db
+if(!row){
+ db={s:create(),users:{},manual:[],version:0}
+ prepare(db);save(db)
+ await sql('INSERT OR IGNORE INTO league VALUES(1,0,?)').bind(await pack(db)).run()
+ row=await load()
+}
+db=await new Response(new Response(new Uint8Array(row.data)).body.pipeThrough(new DecompressionStream('gzip'))).json()
+async function persist(){
+ const result=await sql('UPDATE league SET v=?,data=? WHERE id=1 AND v=?').bind(row.v+1,await pack(db),row.v).run()
+ if(!result.meta.changes)throw new Error('retry-version')
+ row.v++
+}
+try{
+ const previous=db.version
+ upgradeTeams(db)
+ if(!db.s.year){init(db.s);db.version++}
+ if(db.gameStarted&&db.s.live&&!db.parallel){
+ db.parallel=[]
+ parallelGames(db)
+ if(db.parallel.length)db.version++
+ }
+ expire()
+ if(previous!==db.version)await persist()

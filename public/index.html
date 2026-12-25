@@ -1,0 +1,1585 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LCK MANAGER · CUP</title>
+<style>
+*{box-sizing:border-box}body{background:#090e18;color:#e8edf8;font:14px/1.6 system-ui;margin:auto;max-width:1260px;padding:3vw}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font:900 clamp(30px,5vw,58px) Arial;letter-spacing:-2px;margin:0}b,small{color:#6fe6d1}small{letter-spacing:2px}section,dialog{background:#121c2c;border:1px solid #26354a;border-radius:14px;padding:18px;margin:14px 0;color:inherit}dialog{margin:auto;max-width:min(92vw,720px)}dialog::backdrop{background:#050914cc}button{background:#22334c;color:inherit;padding:9px 13px;border:1px solid #384c69;border-radius:7px;margin:3px;cursor:pointer;font-weight:bold}button:hover,.hot{background:#70e5cd;color:#091421}button:disabled,.out{opacity:.44;cursor:default}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:12px}table{width:100%;text-align:center;border-collapse:collapse}td,th{padding:9px 2px;border-bottom:1px solid #26354a}th,p{color:#9aafc9}i{display:block;height:9px;border-radius:8px;background:#aa91ff}.bar{background:#56dfce;margin-top:10px}.scroll{overflow:auto}.gold{color:#ffd184}.tree{position:relative;height:360px}.node{position:absolute;width:155px;height:88px;text-align:left;font-size:13px;margin:0}.done{border-color:#428578}.active{border-color:#ffd184}svg{position:absolute;inset:0}h3{margin:8px 0}summary{cursor:pointer}#error{color:salmon}
+select,input{background:#19283d;color:white;padding:8px;border:1px solid #425575;border-radius:6px}input{width:62px}.player{padding:14px;border-top:1px solid #34425a}.player p{margin:6px 0}#champions{display:flex;flex-wrap:wrap;max-height:340px;overflow:auto;margin-top:10px}.duel{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:#060913;padding:10px;margin:12px 0}.duel article{min-width:0;border-top:3px solid #46bdff}.duel article+article{border-color:#ff5771}.lineup{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;text-align:center;font-size:11px;color:#b9c9df}.lineup>div{background:#111a2a;padding:6px 0;overflow-wrap:anywhere}.lineup b,.lineup strong{display:block;font-size:13px;color:white}.lineup b{color:#79d8ed;margin:5px 0}.bans{margin-top:6px;filter:saturate(.4)}.bans .face{height:30px;position:relative}.bans .face:after{content:"";position:absolute;width:100%;height:2px;background:#ff6175;transform:rotate(-35deg)}.face{display:grid;place-items:center;margin:0 auto 4px;width:40px;height:49px;border:1px solid #ffffff33;border-radius:5px;font-size:19px;font-weight:bold;color:white;background:linear-gradient(140deg,hsl(var(--h,215) 52% 49%),#101527 85%)}.filters button{display:inline-flex;align-items:center;gap:6px}.filters svg{position:static}#champions button{width:81px;font-size:11px;padding:6px 2px;overflow-wrap:anywhere}#champions button:disabled{filter:grayscale(1);opacity:.33}#champions button[hidden]{display:none}@media(max-width:920px){.duel{grid-template-columns:1fr}.lineup{font-size:10px}}
+#draftTime{position:sticky;top:0;z-index:3;background:#0a1424;color:#6fe6d1;padding:10px;font-weight:bold}#draftTime strong{font-size:22px;font-variant-numeric:tabular-nums}#draftTime.urgent{color:#ff826e}#draftTime:after{content:"";display:block;background:currentColor;width:var(--remaining);height:4px;transition:width .1s linear}img.face{object-fit:cover;height:40px}.lineup:not(.bans)>div>.face{width:min(90%,80px);height:auto;aspect-ratio:1}.masteryIcon{display:flex;align-items:center;justify-content:center;gap:3px;margin:4px 0}.masteryIcon img.face{width:20px;height:20px;margin:0;flex-shrink:0}.player .masteryIcon{display:inline-flex}.bans img.face{filter:grayscale(1);height:40px}.bans>div{position:relative}.bans>div:after{content:"";position:absolute;top:25px;left:50%;width:42px;height:2px;background:#ef6a75;transform:translateX(-50%) rotate(-42deg)}.bans>div:has(span):after{display:none}@media(max-width:650px){.masteryIcon{flex-wrap:wrap}} body:has(.arena){max-width:none;padding:8px;background:#070d17}
+.arena{height:calc(100dvh - 16px);display:grid;grid-template-rows:48px 1fr;gap:7px;line-height:1.3}
+.arena header{background:#142136;border-radius:8px;padding:0 12px;flex-wrap:nowrap;font-size:13px}
+.arena button{padding:5px 9px;margin:1px}
+.arena .duel{display:grid;grid-template-columns:clamp(200px,21vw,335px) minmax(0,1fr) clamp(200px,21vw,335px);grid-template-rows:minmax(0,1fr);gap:8px;margin:0;padding:0;min-height:0}
+.arena article,.centerDraft{display:flex;flex-direction:column;min-height:0;min-width:0;gap:5px;background:#101b2d;border-radius:9px;padding:7px}
+.arena article:last-child{border-color:#ff657b}
+.arena article h3{margin:1px 4px;display:flex;justify-content:space-between}
+.slot{flex:1;min-height:0;display:grid;grid-template-columns:30% 1fr;align-items:center;gap:6px;background:#19283d;border-radius:6px;padding:4px;font-size:clamp(11px,.94vw,14px)}
+.slot.selected{outline:2px solid #67dbc8;background:#1c3944}
+.slot>div:first-child{text-align:center;font-size:11px;overflow-wrap:anywhere}
+.slot>div:first-child .face{width:min(90%,8vh);height:min(8vh,5vw);margin-bottom:2px}
+.slot .masteryIcon{justify-content:flex-start;margin:1px 0}
+.slot .masteryIcon img.face{width:clamp(15px,2.65vh,25px);height:clamp(15px,2.65vh,25px)}
+.arena .bans{margin:0;line-height:1.2}
+.arena .bans>div{padding:4px 0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:10px}
+.arena .bans .face{width:min(32px,3vw);height:min(32px,3vw)}
+.arena .bans>div:after{top:19px;width:30px}
+.centerDraft{text-align:center;padding:9px}
+.centerDraft #draftTime{position:relative;padding:6px;font-size:13px}
+.centerDraft #draftTime strong{font-size:18px}
+.centerDraft .filters{display:flex;justify-content:center}
+.centerDraft .filters button{gap:3px;white-space:nowrap;padding:5px}
+.centerDraft input,.centerDraft select{padding:5px;width:43%;max-width:225px}
+.centerDraft #champions{display:grid;flex:1;min-height:0;max-height:none;overflow:hidden;margin:0;gap:3px}
+.centerDraft #champions button{margin:0;width:100%;height:100%;line-height:1.1;min-width:0;padding:2px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:11px}
+.centerDraft #champions img{width:var(--pic);height:var(--pic);margin-bottom:3px}
+#pages{font-size:12px;min-height:32px}
+.chip{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;margin:2px;white-space:nowrap}
+.chip img.face{margin:0;width:23px;height:23px}
+.compare{margin:auto 0}
+.compare h2{margin:8px 0}
+.compare td,.compare th{padding:6px 1px;font-size:13px}
+.compare .chip{display:flex;justify-content:center}
+.compare p{margin:5px 0;font-size:12px}
+#tactics{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:12px 0}
+#tactics button{padding:12px 2px;font-size:14px}
+.trainList{max-height:55vh;overflow:auto}dialog:has(.trainList){width:min(92vw,720px)}dialog .filters button{padding:6px 9px}
+@media(max-height:660px){.slot{font-size:11px}.slot .masteryIcon img.face{height:14px;width:14px}.arena .bans>div{font-size:0}.arena .bans .face{margin:0 auto}.arena{grid-template-rows:39px 1fr}.compare h2{font-size:16px}.compare td{padding:3px}}
+@media(max-width:900px){.arena .duel{grid-template-columns:160px minmax(0,1fr) 160px}.centerDraft .filters svg{display:none}.slot{font-size:10px}.arena header{font-size:11px}.centerDraft .filters button{font-size:11px}}
+@media(max-width:700px){.arena{height:auto;grid-template-rows:auto 1fr}.arena header{flex-wrap:wrap}.arena .duel{grid-template-columns:1fr 1fr;grid-template-rows:auto auto}.centerDraft{grid-column:1/-1;grid-row:1;height:480px}.slot{min-height:83px}.slot>div:first-child .face{height:36px}.arena article{padding:3px}}
+.strategy{display:flex;flex-direction:column;min-height:0;flex:1;gap:4px}
+.strategy .row{padding:0 12px}
+.strategy #tactics{display:grid;grid-template-columns:1fr;grid-template-rows:repeat(5,1fr) .8fr;min-height:0;flex:1;margin:0;gap:4px}
+.strategyRow{display:grid;grid-template-columns:5% 19% repeat(4,1fr) 19%;align-items:center;gap:5px;background:#111e32;border-radius:8px;padding:4px;min-height:0}
+.strategyRow .participant{display:flex;gap:8px;align-items:center;text-align:left;font-size:12px}
+.participant strong{font-size:16px}
+.participant img.face{margin:0;width:min(6vh,54px);height:min(6vh,54px)}
+.strategy #tactics button{padding:3px;height:100%;line-height:1.25}
+.strategy #tactics button.selected{border:2px solid #65ebcf;background:#194943;color:white;opacity:1}
+.strategy button:hover b{color:inherit}
+.meta strong{grid-column:span 2}
+.arena .strategyWrap{min-height:0;display:flex;flex-direction:column;text-align:center}
+.strategyWrap #draftTime{position:relative;padding:4px}
+.strategyWrap .row{font-size:13px}
+.strategyWrap h3{margin:4px}
+nav{display:flex;gap:6px;margin:16px 0;flex-wrap:wrap}
+@media(max-width:800px){.strategyRow{grid-template-columns:4% 17% repeat(4,1fr) 17%;gap:2px;font-size:10px}.participant strong,.strategy #tactics button{font-size:11px}.strategyRow .participant{display:block;font-size:10px}.participant img.face{width:23px;height:23px}.strategy{min-height:540px}}
+.turnTop{border-top:3px solid #6fe6d1}.turnRule{border-bottom:1px solid #314459;margin:12px 0}.outcomes h3,.outcomes p{margin:0}.outcomes p{margin-top:10px}.outcome{display:flex;gap:15px;align-items:center;border-top:1px solid #293a51;padding:9px 0;margin-top:6px}.outcome:first-of-type{color:white}.outcome:nth-child(2){color:#ffdd99}.outcome:last-child{padding-bottom:0}.headshot{width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:center top;background:#314763;margin-right:6px;vertical-align:middle}.player .headshot{float:left;width:72px;height:78px;margin-right:12px;border-radius:10px}.slot .headshot{width:clamp(15px,2.6vh,27px);height:clamp(15px,2.6vh,27px);margin-right:4px}.participant .headshot{width:min(5vh,43px);height:min(5vh,43px);margin:0}@media(max-width:1050px){.participant .headshot{width:24px;height:24px}.participant{gap:3px!important}}.teamLabel{display:inline-flex;align-items:center;gap:.32em;vertical-align:middle;white-space:nowrap;line-height:1.16}.teamLabel img{width:1.65em;height:1.45em;object-fit:contain;flex:none}.teamLabel img[src*="DRX"]{width:2em}.teamLabel img[src*="T1"]{width:1.9em}h1 .teamLabel img{height:1.08em;width:1.3em}.node .teamLabel img,.arena .teamLabel img{height:1.15em;width:1.48em}.hot .teamLabel img,button:hover .teamLabel img{background:#142136;border-radius:4px;padding:2px}.teamLabel img{pointer-events:none}.legendMatch{font-size:12px;color:#becde2}.counter{color:#ffa69c}.edge{color:#74ead5}#tactics .counter,#tactics .edge{display:block;font-size:12px;font-weight:bold;margin-top:2px}#tactics button:hover:not(.selected) .counter,#tactics button:hover:not(.selected) .edge{color:#142136}@media(max-height:710px){.strategy #tactics button{font-size:12px;line-height:1.1}.legendMatch{font-size:11px}}
+.win{--tone:#77f5a8;--shade:#123b2d}.loss{--tone:#ff9298;--shade:#4f202c}.tie{--tone:#ffe36a;--shade:#463917}
+.legendMatch span{color:var(--tone);font-weight:700}
+.strategy #tactics button:is(.win,.loss,.tie){background:var(--shade);color:#fff;border:1px solid var(--tone);opacity:1}
+.strategy #tactics button:is(.win,.loss,.tie):hover:not(:disabled){filter:brightness(1.2)}
+.strategy #tactics button.selected:not(.meta button){outline:2px solid white;outline-offset:0}
+.strategy #tactics button.selected:not(.meta button)>span:first-child:before{content:'✓ '}
+.strategy #tactics .forecast{display:block;font-size:clamp(11px,1vw,14px);color:var(--tone);font-weight:bold;margin-top:2px}
+.strategy #tactics button .forecast :is(.edge,.counter){display:inline;color:#f5f7ff;font-weight:400;font-size:11px}
+.strategy #tactics .forecast:has(.edge),.strategy #tactics .forecast:has(.counter){white-space:nowrap}
+@media(max-width:900px){.strategy #tactics button .forecast :is(.edge,.counter){display:block}}
+.patchPanel,.patchCards,.patchStrip{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.patchPanel{justify-content:space-between}.patchCards>div{padding:6px;background:#19273c;border-radius:7px}.patchCards .chip{display:flex}.patchStrip{flex-wrap:nowrap;gap:6px}.patchStrip div{display:flex;align-items:center;gap:2px;font-size:11px}.patchStrip img.face{width:clamp(18px,2.45vw,34px);height:auto;margin:0}.combos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:7px}.combos>div{background:#19283b;border-radius:7px;padding:8px}.partner{display:block;font-size:10px;color:#ffdd90}.partner .chip img.face{width:15px;height:15px}.slot:has(.partner)>div:first-child>.face{width:30px;height:30px}.arena .slot{position:relative}.strategy #tactics{grid-template-rows:repeat(5,1fr)}.slot>div:nth-child(2){overflow:auto;max-height:100%}#fee{width:95px}.arena .slot:has(.partner)>div:first-child{max-height:100%;overflow:auto}.arena .slot .partner .chip{margin:0;gap:0;white-space:normal}
+.comboStrip{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}.arena .comboStrip button{display:flex;align-items:center;padding:2px;font-size:10px}.comboStrip img.face{width:clamp(16px,1.9vw,26px);height:auto;margin:0}.comboStrip button.trained{border-color:#6fe6d1;background:#16423d}.patchStrip img.face{margin:0}.patchPanel>div:last-child{max-width:340px}.patchPanel .chip{font-size:12px}.arena .slot>div:first-child:has(.partner){font-size:10px}.arena .slot .partner .chip img.face{height:14px;width:14px}@media(max-width:900px){.comboStrip{flex-wrap:wrap}.arena header>span{display:none}}
+#lobby{max-width:990px;margin:4vh auto;padding:10px}
+#lobby small{letter-spacing:0}#lobby small,#lobby b{color:#63e7d0}
+.roomGrid,.seats,.member{display:grid;gap:10px;grid-template-columns:1.35fr 1fr}
+.seats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seats button{display:grid;gap:5px;text-align:left;padding:12px;margin:0}
+.seats strong{font-size:19px}
+#lobby .teamLabel img{width:27px;height:27px}
+#lobby .mine{opacity:1;border:2px solid #63e7d0;background:#153839}
+.member{grid-template-columns:1.2fr 1fr 1fr auto;align-items:center;padding:13px 0;border-bottom:1px solid #334358}
+#lobby p{color:#aec1d9;font-size:13px}
+@media(max-width:720px){.roomGrid{grid-template-columns:1fr}#lobby{margin:0;padding:0}.seats button{padding:7px;grid-template-columns:1fr auto;align-items:center}.seats span{grid-column:1/-1}.seats strong{font-size:14px}.seats{gap:5px}}
+#lobby .settingsTab{float:right}.settingsTab{border:1px solid #526587;white-space:nowrap}.danger{background:#a93143;color:white}.danger:hover{background:#ce4257;color:white}.draftPhase{display:inline-block;padding:2px 9px;margin-right:8px;border-radius:5px;font-size:15px;font-weight:900;white-space:nowrap;color:#fff;vertical-align:middle}
+.draftPhase.ban{background:#b42342}.draftPhase.pick{background:#1662bf}
+.nextDraft{display:inline-block;margin-inline-start:8px;color:#bdcbe0;font-size:12px;white-space:nowrap}
+.nextDraft b{color:#fff}.nextDraft .ban{color:#ff91a8}.nextDraft .pick{color:#8ccaff}
+@media(max-width:700px){.draftPhase{font-size:13px;padding:2px 6px;margin-right:5px}}
+.newsFeed{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(260px,1fr);gap:16px;align-items:start}
+.newsFeed summary{padding:12px;background:#203149;border-radius:8px;cursor:pointer;margin:8px 0;font-weight:bold}
+.newsFeed article,.marketRecap{border-bottom:1px solid #31435e;padding:10px 0}
+.fanLine{display:flex;align-items:baseline;gap:10px;padding:8px 0;color:#d6e2f4}
+.fanLine small{min-width:78px;letter-spacing:0;color:#90baff}
+@media(max-width:800px){.newsFeed{display:block}.fanLine{display:block}.fanLine small{display:block}}
+.mood,.talent,.rookie{display:inline-block;font-size:12px;font-weight:700;padding:2px 5px;border-radius:4px;background:#263852;color:#bcd1ed}.up{color:#75f2ba}.down{color:#ff969b}.talent{color:#ffd58c}.bet{padding:10px;background:#1b2c46;border-left:3px solid #eab467;margin:8px 0}.prizes{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px}.prizes div{background:#11243c;border-radius:9px;padding:12px}.trophy{background:linear-gradient(130deg,#233452,#101828);border-color:#947650}.trophy h2{color:#ffdb8e}.participant .talent{font-size:10px;padding:0 2px}
+.incident{border:1px solid #324460;border-left:4px solid #63e7d0;border-radius:12px;background:#122036;margin:12px 0;padding:15px}.incident.bad{border-left-color:#fe8074}.incident.bad small{color:#ff998e}.incident.choice{border-left-color:#ffc362}.incident.choice small{color:#ffc362}.incident h3{margin:4px 0}.eventOpts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.eventOpts button{flex:1;min-width:170px;line-height:1.6}
+button.talent{margin:0;line-height:1.5;cursor:help;pointer-events:auto}button.talent:hover,button.talent:focus-visible{background:#513d1e;color:#fff1b5;outline:1px solid #ffd58c}
+#traitTip{position:fixed;z-index:9999;pointer-events:none;max-width:min(270px,calc(100vw - 24px));box-sizing:border-box;padding:10px 14px;border:1px solid #b48c4b;background:#101a2c;border-radius:9px;color:#f7faff;font-size:14px;line-height:1.6;box-shadow:0 6px 24px #0009;word-break:keep-all}
+.slot button.talent{font-size:10px;padding:1px 3px}dialog details summary{padding:8px;cursor:pointer}
+.strategy .strategyRow{grid-template-columns:4% 18% repeat(4,minmax(0,1fr)) minmax(280px,26%);min-height:86px}
+.strategy #tactics{grid-template-rows:repeat(5,minmax(max-content,1fr));overflow:auto}
+.rivalBox{background:#1d2d46;border-radius:6px;padding:4px 7px;min-width:0}
+.rivalBox .participant>div{min-width:0;overflow-wrap:anywhere}
+.rivalBox .participant br{display:none}
+.rivalBox .participant img:is(.face,.headshot){width:29px;height:29px;flex-shrink:0}
+.rivalBox .participant strong:before{content:'상대 ';color:#ffbc97;font-size:11px}
+.rivalStats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:3px;font-size:12px;color:#c9daec}
+.rivalStats>div{display:grid;white-space:nowrap;line-height:1.35;border-left:1px solid #435576}
+.rivalStats>div:first-child{border:none}
+.rivalStats .freq{font-size:12px;color:#76e7d0;font-weight:600}.rivalStats b{color:#ffd18d;font-size:14px}
+.strategy #tactics button.talent{height:auto;padding:1px 3px;margin:0 4px;font-size:10px}
+@media(max-width:960px){
+.strategy #tactics{grid-template-rows:none;grid-auto-rows:max-content}
+.strategy .strategyRow{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:7px}
+.strategyRow>div:first-child{grid-row:1;grid-column:1;text-align:left}
+.strategyRow>.participant{grid-row:1;grid-column:2/-1}
+.strategyRow .participant{display:flex;flex-wrap:wrap}
+.strategyRow .participant br{display:none}
+.strategyRow .rivalBox{grid-column:1/-1;grid-row:2}
+.strategy #tactics .strategyRow>button{margin:0;min-height:46px;grid-row:3}
+.strategy #tactics .forecast{white-space:normal!important}
+}
+.laneReveal{max-width:940px;margin:12px auto;text-align:center}.laneCard{display:grid;grid-template-columns:1fr 110px 1fr;align-items:center;min-height:76px;background:#192940;margin:7px 0;border-radius:10px}.laneCard strong{font-size:22px;margin:0 5px}.laneCard .laneLead{color:#ffd580;font-weight:bold}.laneCard.waiting{opacity:.42}.laneCard small{letter-spacing:0}@media(max-width:680px){.laneCard{grid-template-columns:1fr 70px 1fr;font-size:12px;padding:4px}.laneCard strong{font-size:16px}.laneCard .chip{display:block}}
+#swapPanel{overflow:auto;text-align:center;width:min(100%,960px);margin:0 auto;min-height:0}#swapPanel p{margin:6px 0}.swapGrid{display:grid;grid-template-columns:1fr 54px 1fr;gap:5px;align-items:center}.swapCard{display:flex;align-items:center;justify-content:center;gap:12px;background:#142238;border-radius:9px;min-height:68px;margin:0;padding:6px;box-sizing:border-box}.swapCard .headshot{width:44px;height:44px}.swapCard small{display:block;letter-spacing:0}.swapGrid button{background:#1c354d;border:1px solid #42827e}.swapGrid button:is(:hover,.picked){background:#164d50;color:white;outline:2px solid #69f4d5}@media(max-width:650px){.swapGrid{grid-template-columns:1fr 38px 1fr;font-size:12px}.swapCard .headshot{display:none}.swapCard{font-size:12px;padding:4px}}
+.lookupBar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:16px}.lookupBar label{display:grid;gap:4px;flex:1;color:#aebfd8;font-size:12px}.lookupBar label:first-child{flex:3;min-width:200px}.lookupBar :is(input,select){width:100%;min-width:90px;margin:0;min-height:38px}.playerScroll{overflow:auto;max-height:65vh;margin-top:10px}.playerScroll table{white-space:nowrap;border-collapse:separate;border-spacing:0}.playerScroll :is(td,th){padding:7px 5px;text-align:center}.playerScroll th{position:sticky;top:0;background:#1d2d46;z-index:2}.playerScroll :is(th,td):first-child{position:sticky;left:0;background:#142239;z-index:1;text-align:left;white-space:normal;min-width:144px}.playerScroll th:first-child{z-index:3}.playerScroll th button{margin:0;padding:6px}.playerScroll .headshot{width:32px;height:32px;vertical-align:middle}.sortedNum{background:#183544;color:#78efdb;font-weight:bold}.searchPool{display:flex;gap:9px;flex-wrap:wrap;width:295px}.playerScroll tr:hover td{background:#213858}
+@media(max-width:650px){#playerSearch{padding:8px}.lookupBar label:first-child{flex-basis:100%}.playerScroll :is(th,td):first-child{min-width:105px;max-width:105px;overflow-wrap:anywhere}.playerScroll .headshot{display:none}.playerScroll{font-size:12px}}
+.nextDraft,.nextDraft:hover{padding:6px 8px 6px 12px;background:#172840;color:#e8edf8;border:1px solid #41617e}.nextDraft span{display:inline-block;padding:6px 10px;border-radius:5px;color:#adbdd2}.nextDraft[aria-checked=true] span:first-child,.nextDraft[aria-checked=false] span:last-child{background:#70e5cd;color:#091421}
+.matchOdds{margin:18px auto;text-align:center}.matchOdds strong{font-size:20px;color:#72dfd6}.matchOdds strong:last-child{color:#ffac93}.matchOdds small{letter-spacing:0;color:#aec2db}.oddsBar{height:10px;border-radius:10px;overflow:hidden;background:#ff997e;margin:8px 0}.oddsBar div{height:100%;background:#4ed6cc;border-right:2px solid #101b31}.preTeams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.preTeams article{background:#0a1424;padding:10px;border-radius:10px;border-top:3px solid #4ed6cc}.preTeams article+article{border-color:#ff997e}.preTeams h2{margin:5px 0}.preTeams :is(th,td){padding:6px 3px;text-align:center}.preTeams th{font-size:12px;white-space:nowrap}.lineInfo{display:flex;gap:6px;align-items:center;text-align:left;overflow-wrap:anywhere}.lineInfo .headshot{width:36px;height:36px;margin:0}.lineInfo small{letter-spacing:0}.preTeams .talent{font-size:10px}@media(max-width:1040px){.preTeams{grid-template-columns:1fr}}@media(max-width:540px){.preTeams article{padding:4px}.preTeams :is(td,th){font-size:11px;padding:6px 2px}.preTeams th{white-space:normal}.lineInfo .headshot{display:none}.lineInfo{max-width:98px}.matchOdds strong{font-size:15px}}
+.preTeams .poolRow td{padding:0 4px 9px;text-align:left}.preTeams tbody tr:has(+.poolRow) td{border-bottom:none}
+.previewPool,.poolPick{display:flex;align-items:center;gap:5px}.previewPool{flex-wrap:wrap;white-space:normal}.previewPool small{color:#96abc5;letter-spacing:0;margin-right:4px}.poolPick{white-space:nowrap;font-size:12px;padding:3px 7px 3px 3px;border-radius:6px;background:#1a2b43}.poolPick img.face{height:26px;width:26px;margin:0;border-radius:4px}.poolPick b{color:#ffd18d}
+@media(max-width:540px){.previewPool{gap:3px}.previewPool small{width:100%}.poolPick{font-size:11px;gap:3px}.poolPick img.face{width:22px;height:22px}}
+.previewPool .poolPick[data-meta] img.face,.slot .masteryIcon[data-meta] img.face{border:2px solid #ffcf47;box-shadow:0 0 5px #ffb5268c}
+.draftStats{display:flex;flex-wrap:wrap;gap:1px 7px;color:#c9d7eb;font-size:11px;line-height:1.35;margin:2px 0}.draftStats span{white-space:nowrap}.draftStats strong{color:#fff;font-size:12px}
+.slot>div:nth-child(2){min-width:0;container-type:inline-size}
+@container (max-width:195px){.draftStats{display:grid;grid-template-columns:1fr 1fr;gap:0 3px;font-size:10px;letter-spacing:-.4px}.draftStats strong{font-size:11px}}
+@media(max-width:700px){.arena .slot{min-height:122px}}
+
+.centerDraft{container-type:inline-size}
+.draftTrack{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;flex:none;font-size:11px;line-height:1.3;font-weight:700}
+.draftTrack span{border-radius:4px;background:#183862;color:#abd7ff;padding:2px 0}
+.draftTrack small{display:block;color:inherit;font-size:10px}
+.draftTrack .ban{background:#482336;color:#ffafbe}
+.draftTrack .done{background:#262e3a;color:#9aa4b3}
+.draftTrack [aria-current]{background:#ffda71;color:#181e28;box-shadow:inset 0 0 0 2px #fff1c2}
+@container (min-width:780px){.draftTrack{grid-template-columns:repeat(20,minmax(0,1fr))}}
+@container (max-width:355px){.draftTrack{gap:1px;font-size:10px}.draftTrack small{font-size:9px}}
+.slot .masteryIcon[data-banned]{color:#a1aab8;text-decoration:line-through}
+.slot .masteryIcon[data-banned] img.face{filter:grayscale(1);opacity:.65;border-color:#808997;box-shadow:none}
+
+.slot .masteryIcon[data-picked]{color:#87d6ff}
+.slot .masteryIcon[data-locked]{color:#d3afff}
+.slot .masteryIcon:is([data-picked],[data-locked]) img.face{border:2px solid currentColor}
+.slot .masteryIcon[data-locked] img.face{filter:brightness(.65)}
+.slot .masteryIcon:is([data-picked],[data-locked]) small{display:inline-block;flex:none;font:bold 10px/1.3 sans-serif;padding:0 2px;border-radius:3px;color:#091223;background:#87d6ff}
+.slot .masteryIcon[data-locked] small{background:#d3afff}
+.swapCard .swapDelta{color:#8bf3d6;border-top:1px solid #486079;margin-top:3px;padding-top:3px}.swapCard small{font-size:12px;line-height:1.4;white-space:normal}@media(max-width:720px){.swapCard .headshot{display:none}.swapCard small{font-size:11px}.swapGrid{grid-template-columns:1fr 34px 1fr}}
+.bestTeam{background:linear-gradient(125deg,#172a41,#0c1424);border:1px solid #786542;padding:16px;border-radius:12px;margin:10px 0}
+.bestTeam h2,.bestTeam b{color:#ffda83}.bestTeam h2{margin:6px 0 14px}
+.bestGrid{display:grid;grid-template-columns:repeat(5,minmax(88px,1fr));gap:6px}
+.bestGrid div{background:#21334a;padding:10px 4px;text-align:center;border-radius:8px}
+.bestGrid .headshot{display:block;width:62px;height:66px;margin:6px auto}
+.bestGrid strong,.bestGrid b{display:block;margin:4px 0}.bestTeam footer{margin:12px 0;font-weight:bold}
+@media(max-width:620px){.bestGrid{grid-template-columns:1fr}.bestGrid div{display:flex;align-items:center;gap:6px;padding:4px;font-size:12px}.bestGrid .headshot{margin:0;width:32px;height:34px}.bestGrid b{margin-left:auto}}
+.turnBar{position:sticky;top:0;z-index:12;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;background:#12263a;border-top:3px solid #6fe6d1;padding:9px 14px;margin-bottom:10px;box-shadow:0 6px 14px #04091866}
+body:has(.turnBar){padding-top:0}
+.turnBar button{padding:6px 10px;margin:2px}.pendingClubs{font-size:12px;color:#bfd0e7}
+.draftCoach{font-size:12px;color:#98dfe1;line-height:1.15;margin:0 4px;overflow-wrap:anywhere}
+.careerGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.careerGrid>div{background:#192c42;padding:14px;border-radius:10px}
+.careerGrid strong{display:block;font-size:25px;color:#ffdb88}.careerGrid small{letter-spacing:0}
+@media(max-width:700px){.turnBar{font-size:12px;padding:6px}.careerGrid{gap:4px}.careerGrid>div{padding:7px;font-size:12px}.careerGrid strong{font-size:19px}.draftCoach{font-size:10px}}
+.roleMark{width:1.15em;height:1.15em;color:#79dfd4;vertical-align:-.18em;margin-right:4px;flex:none}
+.trainList button:disabled{opacity:.55;cursor:not-allowed}
+.practiceRole{display:inline-flex;align-items:center;vertical-align:middle;color:#8cecdf;background:#173839;padding:2px 7px;border-radius:5px;font-size:12px;font-weight:700}
+.poolCount{color:#99bfda;margin-top:9px;font-size:12px}.forgetBtn{color:#ffabb5;background:#452538;padding:3px 8px;font-size:12px;margin-left:8px}
+.contractCard{display:grid;grid-template-columns:minmax(230px,30%) 1fr;gap:12px;align-items:center}.contractCard .headshot{float:left;margin-right:12px}.contractCard button{margin:6px 5px 0 0}@media(max-width:740px){.contractCard{grid-template-columns:1fr}.contractCard button{padding:6px;font-size:12px}}
+.salaryBid{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.salaryBid strong{font-size:18px;color:#ffda83}.salaryBid button{margin:0;padding:6px 10px}
+.squadPlayer{display:grid;grid-template-columns:1fr 2fr 1fr;gap:16px;align-items:center}
+.squadPlayer .headshot{float:left;width:58px;height:68px;margin-right:10px}
+.squadStats{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:8px}
+.squadStats div{background:#1b2d44;border-radius:6px;text-align:center;font-size:12px;padding:4px}
+.squadStats b{display:block;font-size:17px}
+@media(max-width:880px){.squadPlayer{grid-template-columns:1fr;gap:10px}.squadStats{grid-template-columns:repeat(3,1fr)}}
+.synergyPick.mastered img.face{border:2px solid #ffcf47;box-shadow:0 0 5px #ffb5268c}.synergyPick.mastered b{color:#ffcf47}
+.synergyTraining .combos,.rosterPairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr));gap:8px}
+.synergyTraining .combos{container-type:inline-size}
+.synergyTraining .combos>div{display:grid;grid-template-columns:1fr auto 1.35fr auto;align-items:center;gap:6px;padding:8px 12px;white-space:nowrap}
+.synergyTraining .combos button{margin:0;min-height:36px}
+.synergyTraining .synergyPick{display:flex;align-items:center;gap:3px}
+.synergyTraining .chip,.synergyTraining img.face{margin:0}
+.synergyTraining img.face{width:28px;height:28px}
+@container (max-width:409px){
+ .synergyTraining .combos>div{font-size:12px;gap:4px;padding:6px}
+ .synergyTraining .combos button{font-size:12px;padding:6px}
+ .synergyTraining img.face{width:21px;height:21px}
+ .synergyTraining .synergyPick{gap:2px}
+}
+@container (max-width:310px){.synergyTraining .combos>div .chip{font-size:11px;letter-spacing:-.6px}.synergyTraining .combos>div button{padding:2px;letter-spacing:-.4px}}
+@container (max-width:355px){.synergyTraining .combos>div{padding:5px;gap:2px;grid-template-columns:auto auto 1fr auto}
+ .synergyTraining .chip{gap:2px}
+ .synergyTraining .combos button{padding:4px;font-size:11px}
+ .synergyTraining img.face{width:22px;height:22px;flex:none}}
+.rosterPairs article{background:#19283b;padding:12px;border-radius:8px}
+.rosterPairs article>div{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.rosterPairs progress{display:block;width:100%;height:6px;accent-color:#6fe6d1;margin:10px 0 6px}
+.rosterPairs strong{color:#6fe6d1}
+.squadMenu{position:relative;margin:0;display:flex;align-items:stretch}
+.squadMenu summary{display:flex;align-items:center;cursor:pointer;list-style:none;font-weight:700;border-radius:7px;padding:8px 14px;background:#233853;color:white}
+.squadMenu summary.hot,.squadMenu[open] summary{background:#6fe6d1;color:#102035}
+.squadMenu summary::-webkit-details-marker{display:none}
+.squadMenu>div{position:absolute;top:calc(100% + 4px);left:0;z-index:11;padding:5px;width:116px;background:#101c30;border:1px solid #405775;border-radius:9px;box-shadow:0 8px 18px #0007}
+.squadMenu button{display:block;width:100%;text-align:left;margin:0}
+.teamLink{padding:3px 5px;background:transparent;border:0;margin:0;white-space:nowrap;color:#dcecff}
+.teamLink.mine{color:#6fe6d1}.teamLink:hover,.teamLink:focus-visible{background:#294665;color:#fff;text-decoration:underline}
+dialog:has(.teamRoster){width:min(1160px,96vw);padding:0}.teamRoster{margin:0}.teamRoster>button{float:right}
+#synergyGroup{font-size:14px}
+.repeat{font: bold 11px system-ui;color:#ffd390;background:#592f25;border-radius:4px;padding:1px 3px;white-space:nowrap}
+.arena:has(.broadcast){grid-template-rows:46px minmax(0,1fr)}
+.broadcast{min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto clamp(136px,22vh,218px);gap:5px}
+.broadcast .duel{grid-template-columns:minmax(216px,20%) minmax(0,1fr) minmax(216px,20%)}
+.broadcast article{overflow:auto}
+.broadcast .slot{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:2px;min-height:68px;font-size:12px}
+.broadcast .slot>b{display:flex;gap:4px;align-items:center}
+.broadcast .slot>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));font-size:clamp(10px,.78vw,12px);letter-spacing:-.4px}
+.broadcast .slot .masteryIcon{display:flex;align-items:center;gap:2px;white-space:nowrap}
+.broadcast .slot .masteryIcon img.face{width:clamp(15px,2.4vh,24px);height:auto;margin:0}
+.broadcast article h3{font-size:14px;align-items:center}
+.broadcast .centerDraft{background:linear-gradient(155deg,#171930,#0b1021);overflow:auto}
+.broadcast .centerDraft #champions{min-height:70px}
+.deskTabs{display:flex;justify-content:center;flex-wrap:wrap}
+.deskContent{display:flex;flex-direction:column;min-height:0;flex:1;gap:4px}
+.deskLinks{overflow:auto}
+.broadcast [hidden]{display:none!important}
+.ribbon,.linecast,.five,.strike{display:grid;min-height:0;gap:1px;background:#080919}
+.ribbon{grid-template-columns:1fr 1.45fr 1fr;align-items:center}
+.strike,.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.strike i{position:relative;display:grid;place-items:center;background:#211929;color:#805d74;height:clamp(37px,6vh,69px);overflow:hidden}
+.strike img.face,.pickCard>img.face{width:100%;height:100%;object-fit:cover;margin:0;border:0;border-radius:0;position:absolute;inset:0}
+.strike i:has(img):after{content:"";width:150%;transform:rotate(42deg);height:2px;background:#ffb4bc;box-shadow:0 0 4px #18000a}
+.prior{text-align:center;font:bold 11px system-ui;letter-spacing:1px;color:#b9b1da}
+.prior>div{display:flex;align-items:center;justify-content:center;gap:2px}
+.prior b{width:34px}
+.prior img.face{margin:0;width:min(3vw,calc(7vh / var(--sets)));height:auto;border-radius:1px}
+.linecast{grid-template-columns:1fr 18% 1fr;border-top:3px solid #c5c0ed}
+.pickCard{position:relative;text-align:center;background:linear-gradient(#252952,#0c0c23);border-top:3px solid #72caff;min-width:0}
+.five:last-child .pickCard{border-color:#ff7793;background:linear-gradient(#3c2342,#100c23)}
+.pickCard>.roleMark{width:32%;height:40%;opacity:.42;margin:5% auto}
+.pickCard>div{position:absolute;bottom:0;width:100%;padding:28px 1px 5px;background:linear-gradient(transparent,#08091be8 30%,#08091b);color:white}
+.pickCard b{display:block;font-size:clamp(12px,1.2vw,20px)}
+.pickCard small{color:#efdfb4;font-size:11px}
+.pickCard .draftStats{display:grid;grid-template-columns:1fr 1fr;gap:0;font-size:clamp(9px,.75vw,12px);letter-spacing:-.55px}
+.pickCard .draftStats strong{font-size:inherit;color:#fff}
+.pickCard>.partner{position:absolute;top:0;left:0;background:#090d21eb;font-size:10px;max-width:100%;z-index:1}
+.castScore,.castScore>div>div{display:flex;align-items:center;flex-direction:column;justify-content:center}
+.castScore{background:radial-gradient(ellipse at bottom,#382276,#120c32);gap:3px;text-align:center;font-size:clamp(11px,1vw,16px)}
+.castScore>div{display:flex;align-items:center;justify-content:space-evenly;width:100%}
+.castScore>div .teamLabel{display:flex;flex-direction:column;font-size:11px}
+.castScore>div .teamLabel img{width:clamp(22px,4vh,44px);height:clamp(22px,4vh,44px);object-fit:contain}
+.castScore strong{font-size:clamp(20px,3.6vh,40px);color:white}
+@media(max-width:1100px){.pickCard .draftStats{grid-template-columns:1fr;line-height:1.1}.broadcast .duel{grid-template-columns:185px minmax(0,1fr) 185px}.broadcast .slot>div{font-size:9px}}
+@media(max-width:850px){
+.arena:has(.broadcast){height:auto;grid-template-rows:auto auto}
+.broadcast{display:flex;flex-direction:column}
+.broadcast .duel{display:contents}
+.broadcast .centerDraft{order:-3;height:clamp(420px,56dvh,610px);grid-row:auto}
+.ribbon{order:-2}.linecast{order:-1;display:flex;flex-direction:column}
+.castScore,.castScore>div>div,.castScore>div .teamLabel{flex-direction:row;gap:4px}
+.castScore>div{width:48%}.castScore{font-size:10px}.castScore>small:last-child{display:none}
+.five{height:134px}.five:first-child{direction:rtl}.pickCard{direction:ltr}
+.broadcast .slot>div{font-size:12px}.prior{font-size:9px}.prior b{width:18px}.prior img.face{width:2.8vw}.strike i{height:26px}
+}
+
+.broadcast small{letter-spacing:0}.broadcast .slot>div:nth-child(2){overflow:visible;container-type:normal}.broadcast article h3 small{font-size:11px}
+.broadcast .pickCard b,.castScore b{color:white}.broadcast .pickCard>div{pointer-events:none}
+.broadcast .deskContent>.filters{flex-wrap:wrap}
+@media(min-width:851px) and (max-height:720px){.broadcast .slot{min-height:58px}.broadcast .slot .headshot{width:16px;height:16px}.broadcast article{gap:3px}.broadcast .centerDraft{gap:2px;padding:3px}.deskContent{gap:2px}}
+.arena:has(.mobileBoard){height:auto;grid-template-rows:auto auto}
+.arena:has(.mobileBoard) header{flex-wrap:wrap}
+.arena .duel.mobileBoard{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto}
+.mobileBoard .centerDraft{grid-column:1/-1;grid-row:1;height:clamp(510px,65dvh,680px);padding:6px}
+.mobileBoard .comboStrip,.mobileBoard .filters{flex-wrap:wrap}
+.mobileBoard .slot{min-height:146px}
+.mobileBoard .slot>div:first-child .face{height:auto;max-width:55px}
+.mobileBoard .bans .face{width:min(7vw,36px);height:auto;margin:auto}
+.mobileBoard .bans>div{font-size:0}
+.mobileBoard .bans>div:after{top:50%;width:80%}
+.mobileBoard .centerDraft #champions{min-height:72px}
+.mobileBoard .centerDraft .filters button{padding:5px 4px}
+</style>
+<div id="error"></div><main></main><dialog></dialog>
+<script type=module>
+import {action,stats,schedule,strength} from './cup.mjs'
+import {fixtures,standings} from './season.mjs'
+import {attrs,statCap,rating,blocked,matchup,recentPlans,patchCount,patchNumber,fullPool,canForget,trainingRule,order as draftOrder} from './manager.mjs'
+function draftTrack(m){
+ const current=m.bans.length+m.picks.length
+ return '<div class="draftTrack" role="list" aria-label="전체 밴픽 순서">'+[...draftOrder].map((step,i)=>{
+  const team=m.pair[m.first^Number(step.toLowerCase()==='b')]
+  const ban=step===step.toUpperCase()
+  return '<span role="listitem" class="'+(i<current?'done':ban?'ban':'pick')+'"'+(i===current?' aria-current="step"':'')+'><small>'+(i+1)+' '+(ban?'밴':'픽')+'</small>'+team+'</span>'
+ }).join('')+'</div>'
+}
+function nextDraft(m){
+ const step=draftOrder[m.bans.length+m.picks.length+1]
+ if(!step)return '<span class="nextDraft">→ 다음 <b>픽 스왑</b></span>'
+ const team=m.pair[m.first^Number(step.toLowerCase()==='b')]
+ const action=step===step.toUpperCase()?'<b class="ban">밴</b>':'<b class="pick">픽</b>'
+ return '<span class="nextDraft">→ 다음 <b>'+team+'</b> '+action+'</span>'
+}
+import {pool} from './data.mjs'
+const root=document.querySelector('main'),modal=document.querySelector('dialog')
+const token=/^\w[\w-]{30,50}$/.test(localStorage.cupKey||"")?localStorage.cupKey:localStorage.cupKey= Array.from(crypto.getRandomValues(new Uint8Array(20)),x=>x.toString(16).padStart(2,'0')).join('')
+let currentView,watching,pageKey
+let v=-1,s,busy=false,deadline=0,phase=null
+function tick(){
+ const box=document.getElementById('draftTime')
+ const counter=box?.querySelector('strong')
+ if(!deadline||!counter)return
+ const left=Math.max(0,deadline-performance.now())
+ counter.textContent=phase?clock(Math.ceil(left/1000)):Math.ceil(left/1000)+'초'
+ box.style.setProperty('--remaining',Math.min(100,left/(currentView?.clock?.swap?200:phase?1200:300))+'%')
+ box.classList.toggle('urgent',left<=5000)
+ if(!left)document.querySelectorAll('#swapPanel button,#champions button,#tactics button,[data-c=confirmPlan]').forEach(b=>b.disabled=true)
+}
+let removed=false,bodyRead=false
+let askedMarket='',askedDeals=new Set()
+function finalTrade(o){
+ const amount=o.cash>0?o.cash+'억 지급':o.cash<0?-o.cash+'억 수령':'이적료 없음'
+ const message=o.to+' 감독이 수락했습니다. 거래를 진행하시겠습니까?\n\n보낼 선수  '+o.names[0].join(', ')+'\n받을 선수  '+o.names[1].join(', ')+'\n'+amount+'   (잔액 '+(s.teams[o.from].cash-o.cash)+'억)\n\n취소를 누르면 제안을 철회합니다.'
+ return sync(confirm(message)?'finalize':'cancel',{id:o.id})
+}
+function promptTrade(){
+ const m=s?.market,me=currentView?.me
+ if(!m||!me||busy||modal.open||document.hidden)return
+ const key=[currentView.roundId,s.year,m.name,me].join('/')
+ if(key!==askedMarket){askedMarket=key;askedDeals.clear()}
+ const o=m.offers.find(x=>x.from===me&&x.status==='최종 확인 대기'&&!askedDeals.has(x.id))
+ if(o){askedDeals.add(o.id);finalTrade(o)}
+}
+const edits=[]
+async function sync(cmd,value){
+ if(removed)return
+ if(busy){if(['setAck','event','nextSeason','taunt','extendContract','signFA','finishFA','kick','seat','roomReady','startGame','restart'].includes(cmd))edits.push([cmd,value,'lobby']);else if(['swap','editPlan','confirmPlan'].includes(cmd))edits.push([cmd,value,phase]);return}
+ let index
+ if(cmd==='editPlan'){const parts=value.split('|');index=Number(parts[0]);value=parts[1]}
+ busy=true
+ try{
+ const post=()=>fetch('./api',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:token,cmd:cmd||'read',direct:cmd==='setAck'&&value===s.review?.key?nextDirect(currentView):undefined,value,v,phase,index,draftKey:currentView?.clock?.key,position:cmd==='choose'&&document.getElementById('pos')?Number(document.getElementById('pos').value):undefined})})
+ let r
+ if(cmd||bodyRead)r=await post()
+ else{
+ r=await fetch('./api',{cache:'no-store',headers:{'X-LCK-Session':token,'X-Version':String(v)}})
+ if(!r.ok){r=await post();bodyRead=r.ok}
+ }
+ if(r.status===410){
+ removed=true;edits.length=0;deadline=0
+ if(modal.open)modal.close()
+ document.querySelector('#error').textContent=''
+ root.innerHTML='<section><h2>방장이 퇴장 처리했습니다</h2><p>이번 게임에는 다시 참가할 수 없습니다. 방장이 게임을 재시작하면 새로고침해 주세요.</p></section>'
+ return
+ }
+ if(r.status===204){document.querySelector('#error').textContent='';return}
+ if(!r.ok&&!cmd)throw Error('게임 서버에 연결하지 못했습니다 (HTTP '+r.status+'). 자동으로 다시 연결합니다.')
+ if(!r.ok)throw Error('진행 상태나 거래 조건이 변경됐습니다. 현재 화면을 확인하고 다시 시도하세요.')
+ const d=await r.json()
+ // Other matches can advance without replacing an active draft's search and lane controls.
+ if(!cmd&&d.clock?.owner===d.me&&d.me&&currentView?.clock?.key===d.clock.key&&currentView.roundId===d.roundId&&currentView.s.year===d.s.year&&currentView.s.live?.id===d.s.live?.id&&currentView.humans.join()===d.humans.join()&&currentView.manual.join()===d.manual.join()){
+ v=d.version
+ return
+ }
+ if(v!==d.version){s=d.s;phase=(d.clock?.swap||d.clock?.shared)?d.clock.key:null;deadline=d.clock?performance.now()+d.clock.end-d.now:0;render(d);filterChamps();tick();v=d.version}
+ document.querySelector('#error').textContent=''
+ }catch(e){document.querySelector('#error').textContent=e.message}finally{busy=false
+ setTimeout(promptTrade,0)
+ while(edits.length){const [c,x,key]=edits.shift();if(key==="lobby"||key===phase&&key){sync(c,x);break}}
+ }
+}
+const btn=(cmd,x,label=x,cl='',off=false)=>'<button class="'+cl+'" data-c="'+cmd+'" data-x="'+x+'" '+(off?'disabled':'')+'>'+label+'</button>'
+const clock=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0')
+let tip,anchor,pinned=false
+function hideTrait(){
+ tip?.remove();anchor=null;pinned=false
+}
+function showTrait(el,lock=false){
+ if(anchor===el&&pinned&&!lock)return
+ hideTrait()
+ anchor=el;pinned=lock
+ tip??=document.createElement('div')
+ tip.id='traitTip';tip.setAttribute('role','tooltip')
+ const name=el.dataset.trait
+ tip.textContent=name+' · '+traits[name]
+ const layer=el.closest('dialog')||document.body
+ tip.style.left='0px';tip.style.top='0px'
+ layer.append(tip)
+ const r=el.getBoundingClientRect()
+ tip.style.left=Math.max(10,Math.min(innerWidth-tip.offsetWidth-10,r.left+(r.width-tip.offsetWidth)/2))+'px'
+ tip.style.top=(r.bottom+tip.offsetHeight+14<innerHeight?r.bottom+7:Math.max(8,r.top-tip.offsetHeight-7))+'px'
+}
+if(document.addEventListener){
+ document.addEventListener('pointerover',e=>{
+ const el=e.target.closest?.('[data-trait]')
+ if(el&&e.pointerType==='mouse')showTrait(el)
+ })
+ document.addEventListener('pointerout',e=>{if(e.target===anchor&&!pinned)hideTrait()})
+ document.addEventListener('focusin',e=>{if(e.target.matches('[data-trait]'))showTrait(e.target)})
+ document.addEventListener('focusout',e=>{if(e.target===anchor)hideTrait()})
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTrait()})
+ document.addEventListener('scroll',hideTrait,true)
+ window.addEventListener('resize',hideTrait)
+}
+document.onclick=e=>{
+ const menu=document.querySelector('.squadMenu[open]')
+ if(menu&&!menu.contains(e.target))menu.open=false
+ const badge=e.target.closest('[data-trait]')
+ if(badge)return anchor===badge&&pinned?hideTrait():showTrait(badge,true)
+ hideTrait()
+ const el=e.target.closest('button');if(!el)return
+ const {c,x}=el.dataset
+ if(c==='roomReady'&&x==='yes'){
+ const name=document.getElementById('coachInput').value.trim()
+ if(!/^[가-힣a-zA-Z0-9 _-]{1,12}$/.test(name))return alert('감독 이름은 한글, 영문, 숫자, 공백, _, -를 사용해 1~12자로 입력하세요.')
+ localStorage.coachName=name
+ return sync(c,{name})
+ }
+ if(c==='target'||c==='slot'||c==='counter'){
+ const o=s.market.offers.find(z=>z.id===Number(x))
+ if(c==='target')deal={window:s.market.name,to:x,slots:[],cash:0}
+ if(c==='counter')deal={window:s.market.name,to:o.from,slots:o.slots.slice(),cash:-o.cash,id:o.id}
+ if(c==='slot'){
+ deal.cash=Number(document.getElementById('fee').value)*Number(document.getElementById('direction').value)
+ deal.slots=deal.slots.includes(+x)?deal.slots.filter(i=>i!==+x):[...deal.slots,+x]
+ }
+ render(currentView);return
+ }
+ if(c==='sendOffer'){
+ const fee=document.getElementById('fee'),cash=Number(fee.value)*Number(document.getElementById('direction').value)
+ if(!fee.reportValidity()||cash>s.teams[currentView.me].cash||-cash>s.teams[deal.to].cash)return alert('보유 자금과 이적료를 확인하세요.')
+ const offer={...deal,cash}
+ deal={...deal,slots:[],cash:0,id:null}
+ return sync('offer',offer)
+ }
+ if(['accept','reject','cancel','finalize'].includes(c)){
+ if(busy)return
+ const o=s.market?.offers.find(z=>z.id===Number(x))
+ if(!o)return
+ if(c==='finalize')return finalTrade(o)
+ if(c==='accept'&&!confirm(tradeText(o)+'\n\n'+(currentView.humans.includes(o.from)?'수락 후 제안한 감독이 최종 결정합니다. 수락할까요?':'수락하면 거래가 바로 완료됩니다. 진행할까요?')))return
+ return sync(c,{id:o.id})
+ }
+ if(c==='finish'&&!confirm('남은 제안을 만료하고 이번 이적시장 협상을 종료할까요?'))return
+ if(c==='readMarket'){localStorage.marketRead=x;render(currentView);return}
+ if(c==='squadPage'){squadPage=x;tab='squad';return render(currentView)}
+ if(c==='teamRoster'){
+ modal.innerHTML=scout(x)
+ decorateTeams(modal)
+ modal.showModal()
+ modal.scrollTop=0
+ return
+ }
+ if(c==='bid'){
+ const [i,amount]=x.split('|')
+ const p=s.teams[currentView.me].players[i]
+ bids.set(bidKey(p),amount3(Number(amount)))
+ return render(currentView)
+ }
+ if(c==='tab'){
+ tab=x
+ render(currentView);return
+ }
+ if(c==='instant'){
+ if(localStorage.instantMatch===x)delete localStorage.instantMatch
+ else localStorage.instantMatch=x
+ return render(currentView)
+ }
+ if(c==='toggleNext'){
+ if(s.review?.key!==x||!s.review.pending.includes(currentView.me))return
+ draftPreference={key:reviewId(currentView),direct:!nextDirect(currentView)}
+ render(currentView)
+ return
+ }
+ if(c==='skipReveal')return finishReveal()
+ if(c==='swapSeat'){
+ if(!currentView.clock?.swap||performance.now()>=deadline)return
+ const i=Number(x),first=swapChoice?.key===phase?swapChoice.index:null
+ swapChoice=null
+ if(first==null)swapChoice={key:phase,index:i}
+ else if(first!==i)return sync('swap',first+':'+i)
+ render(currentView);tick();return
+ }
+ if(c==='ack'){
+ tab='practice'
+ delete localStorage.lckResult
+ watching=null
+ render(currentView);filterChamps();tick();return
+ }
+ if(c==='watch'||c==='office'){
+ watching=c==='watch'?s.live?.id:null
+ render(currentView);filterChamps();tick();return
+ }
+ if(c==='page'){page+=Number(x);filterChamps();return}
+ if(c==='desk'){
+ deskTab=x
+ root.querySelectorAll('[data-c=desk]').forEach(b=>b.classList.toggle('hot',b.dataset.x===x))
+ root.querySelector('.deskContent').hidden=x!=='choose'
+ root.querySelector('.deskLinks').hidden=x==='choose'
+ filterChamps();return
+ }
+ if(c==='lane'){page=0;roleFilter=x;el.parentElement.outerHTML=filters();filterChamps();return}
+ if(c==='forgetChampion'){
+ if(confirm('정말로 챔피언풀에서 지우시겠습니까?'))return sync(c,x)
+ return
+ }
+ if(c==='trainList')return trainingList(x)
+ if(c==='trainRole'){
+ el.parentElement.outerHTML=filters(x,'trainRole')
+ document.getElementById('findTrain').oninput()
+ return
+ }
+ if(c==='clearLookup'){Object.assign(lookup,initialSearch);return updateLookup()}
+ if(c==='rankBy'){
+ lookup.order=lookup.sort===x&&lookup.order==='desc'?'asc':'desc'
+ lookup.sort=x
+ return updateLookup()
+ }
+ if(c==='pair'&&x.startsWith('drop|')&&!confirm(x.split('|').slice(3).join(' × ')+' 조합을 삭제할까요? 훈련과 누적 세트 기록이 사라집니다.'))return
+ if(c==='links'){modal.innerHTML=btn('close','닫기')+'<h3>내 팀 시너지</h3><div id="draftPairs">'+synergyList(currentView.me)+'</div>';decorateTeams(modal);return modal.showModal()}
+ if(c==='locks'||c==='last'){
+ const list=c==='locks'?'<h3>피어리스 제한</h3>'+action(s).locked.map(chip).join(''):report(s.live.sets.at(-1))
+ modal.innerHTML=btn('close','닫기')+list
+ decorateTeams(modal);return modal.showModal()
+ }
+ if(c==='trainPick'){
+ const [i,k]=x.split('|'),b=document.querySelector('[data-c="trainList"][data-x="'+i+'"]')
+ if(b){b.innerHTML=trainingLabel(s.teams[currentView.me].players[i],k)+' ▾';b.dataset.champ=k}
+ return modal.close()
+ }
+ if(c==='close')return modal.close()
+ if(c==='detail'||c==='archive'){
+ const m=(c==='archive'?s.cup:s).history.find(m=>m.id===x)
+ modal.innerHTML=btn('close','닫기')+'<h2>'+x+' · '+m.score.join(' : ')+'</h2>'+m.sets.map((z,i)=>'<h3>SET '+(i+1)+' · '+z.pair.join(' vs ')+' · <b>'+z.win+' 승</b> '+clock(z.time)+'</h3>밴 '+z.bans.map(chip).join('')+'<p>'+z.pair.map((id,j)=>id+'　'+(z.bySide?.[j]||z.picks.filter((_,k)=>k%2===j)).map(chip).join('')).join('<br>')+'</p>'+report(z)).join('')
+ decorateTeams(modal);return modal.showModal()
+ }
+ if(c==='train')return sync('manage','훈련|'+x+'|'+(document.querySelector('[data-c="trainList"][data-x="'+x+'"]').querySelector('img').dataset.name))
+ if(c==='nextSeason'&&!confirm('시상식과 통산 기록을 보관하고 다음 시즌으로 넘어갈까요? 상세 경기 기록은 새 시즌에 초기화됩니다.'))return
+ if(c==='extendContract'){
+ const [name,years,ask,end,price]=x.split('|')
+ const trade=s.market?.offers.some(o=>['대기','최종 확인 대기'].includes(o.status)&&o.names.flat().includes(name))
+ if(!confirm(name+' 선수에게 '+years+'년 연장을 제안할까요?\n'+(+end+1)+'~'+(+end+Number(years))+'년 · 연봉 '+price+'억 · 총 '+amount3(price*years)+'억\n기존 계약 만료 후 매 시즌 연봉을 지급합니다.'+(trade?'\n수락하면 이 선수가 포함된 대기 중인 이적 제안은 만료됩니다.':'')))return
+ }
+ if(c==='signFA'&&!confirm(x.split('|')[0]+' 선수와 '+x.split('|')[1]+'년 계약하고 현재 신인을 교체할까요?'))return
+ if(c==='finishFA'&&!confirm('이번 FA 영입을 마감할까요?'))return
+ if(c==='kick'){
+ const name=el.dataset.label
+ if(!confirm(name+' 감독을 강퇴할까요? '+(currentView.room?'선택한 팀이 비워집니다.':'AI가 이 팀을 이어받습니다.')+' 이번 게임에는 다시 참가할 수 없습니다.'))return
+ if(modal.open)modal.close()
+ return sync(c,x)
+ }
+ if(c==='hostSettings'){
+ modal.innerHTML='<small>LCK MANAGER　/　방장</small><h2>게임 설정</h2><h3>참가 감독 관리</h3>'+participants(currentView)+'<h3>게임 재시작</h3><p>모든 감독이 대기실로 돌아갑니다. 팀 선택과 방장은 유지되고 준비 상태, 선수 육성, 이적 및 경기 기록은 초기화됩니다.</p>'+btn('close','','닫기')+btn('restart',String(currentView.roundId),'게임 재시작','danger')
+ return modal.showModal()
+ }
+ if(c==='restart'){
+ if(!confirm('현재 게임을 초기화하고 모두 대기실로 돌아갈까요? 이 작업은 되돌릴 수 없습니다.'))return
+ modal.close()
+ }
+ sync(c,x)
+}
+function tree(pi){
+ const coords=s.cup?(pi?[[0,0],[0,1],[1,1]]:[[0,0],[0,1],[1,0],[1,1],[1,2],[2,2],[2,0],[3,2],[4,2],[5,0]]):pi?[[0,0],[0,1],[1,0],[1,1],[2,2]]:[[0,0],[0,1],[1,2],[1,0],[1,1],[2,2],[2,0],[3,2],[4,2],[5,0]]
+ const links=s.cup?(pi?[[1,3],[2,3]]:[[1,3],[2,4],[1,5],[2,5],[5,6],[3,6],[3,7],[4,7],[4,8],[6,8],[7,9],[8,9],[7,10],[9,10]]):pi?[[1,3],[2,4],[3,5],[4,5]]:[[1,3],[2,3],[1,4],[2,5],[3,6],[4,7],[5,7],[6,8],[7,9],[8,9],[7,10],[9,10]]
+ const prefix=pi?'PI-M':'PO-M',list=pi?s.pi:s.po
+ const get=i=>s.history.find(m=>m.id===prefix+i)||(s.live?.id===prefix+i?s.live:null)
+ const xy=i=>coords[i-1].map((x,j)=>x*(j?120:190))
+ const paths=links.map(([i,j])=>{
+ if(s.cup?!pi&&[3,4].includes(j):(pi&&j<=4)||(!pi&&[4,5].includes(j)))i=get(j)?.pair.includes(get(1)?.win)?1:get(j)?2:i
+ const [x,y]=xy(i),[u,w]=xy(j)
+ return '<path d="M'+(x+155)+' '+(y+44)+' H'+(x+172)+' V'+(w+44)+' H'+u+'" stroke="#55708e" fill="none"/>'
+ }).join('')
+ return '<section><h2>'+(pi?'PLAY-IN · 1R / 2R / 최종전':'PLAYOFFS · 승자조 / 하단 패자조')+'</h2>'+list.map((x,i)=>'<span class="'+(s.out.includes(x)?'out':'')+'">#'+(i+1)+' '+x+'</span>').join('　')+'<div class="scroll"><div class="tree" style="width:'+(pi?550:1120)+'px"><svg width="100%" height="100%">'+paths+'</svg>'+coords.map((_,k)=>{
+ const i=k+1,m=get(i),[x,y]=xy(i)
+ const hint=s.cup?(pi?['L5 vs R1','R2 vs R3','M1 패 vs M2 승']:['L3 vs PI 최종 승','L4 vs PI R1 승','L1 vs 지명팀','L2 vs 잔여팀','M1·2 패자','M5 승 vs M3 패','M3·4 승자','M4 패 vs M6 승','M7 패 vs M8 승','M7·9 승자'])[k]:(pi?['3 vs 6','4 vs 5','1 vs 지명팀','2 vs 잔여팀','M3·4 패자']:['3 vs 지명팀','잔여 두 팀','M1·2 패자','1 vs 지명팀','2 vs 잔여팀','M3 승 vs 하위','M4·5 승자','M6 승 vs 상위','M7 패 vs M8 승','M7·9 승자'])[k]
+ return '<button style="left:'+x+'px;top:'+y+'px" class="node '+(m?.win?'done':m?'active':'')+'" '+(m?.win?'data-c="detail" data-x="'+m.id+'"':m?'data-c="close"':'disabled')+'>'+prefix+i+' · '+(m?.win?'종료':m?'진행':'예정')+'<br>'+(m?m.pair.map((id,j)=>'<span class="'+(s.out.includes(id)?'out':'')+'">'+id+'　'+m.score[j]+'</span>').join('<br>'):hint)+'</button>'
+ }).join('')+'</div></div></section>'
+}
+function seasonView(me){
+ const games=fixtures(s),played=new Map(s.history.map(m=>[m.id,m]))
+ const table=(ids,j)=>{
+ const rows=standings(s,ids),final=s.finalRanks?.[j]
+ if(final)rows.sort((a,b)=>final.indexOf(a.id)-final.indexOf(b.id))
+ return '<section><h3>'+(s.split?['LEGEND · 레전드','RISE · 라이즈'][j]:'통합 순위')+'</h3><table><tr><th>순위<th>팀<th>승–패<th>세트 득실<th>진출권</tr>'+rows.map((t,i)=>{
+ const r=final?i+1:t.rank
+ const dest=!s.split?r<=5?'레전드':'라이즈':j===0?r<=2?'PO R2':r<=4?'PO R1':'PI R1':r===1?'PI R1':r<=3?'PI R2':'탈락'
+ return '<tr class="'+(s.out.includes(t.id)?'out':'')+'"><td>'+r+'<td>'+teamLink(t.id,me)+'<td>'+t.w+'–'+t.l+'<td>'+t.d+'<td>'+dest+'</tr>'
+ }).join('')+'</table></section>'
+ }
+ const record=(m,c='detail')=>btn(c,m.id,m.id+'　'+m.pair.join(m.score?' '+m.score.join(':')+' ':' vs '),'',!m.score)
+ if(tab==='standings')return '<div class="grid">'+(s.split||[s.ids]).map(table).join('')+'</div>'
+ return '<section><small>REGULAR SEASON　 /　 '+s.history.filter(m=>m.type==='RS').length+' OF 110</small><h3>컵 우승　'+s.cup.champion+'</h3><details><summary>LCK CUP 경기 기록</summary>'+s.cup.history.map(m=>record(m,'archive')).join('')+'</details></section>'+[1,2,3].map(r=>'<details '+(s.live?.round===r?'open':'')+'><summary>'+r+'라운드 · '+(r===3?'그룹별 20경기':'45경기')+'</summary>'+(r===3&&!s.split?'2라운드 종료 후 편성':games.filter(m=>m.round===r).map(m=>record(played.get(m.id)||m)).join(''))+'</details>').join('')+s.history.filter(m=>m.type==='TB').map(m=>record(m)).join('')+tree(true)+tree(false)
+}
+
+import {value,penalty} from './market.mjs'
+import {combos,pairProgress,pairSteps,pairBonus,lanesForPairs,inactive,doubleSig,canEditPairs,pairError} from './duos.mjs'
+import {bonuses,pickWeights} from './patch.mjs'
+function patchView(compact=false){
+ const rows=s.turn?.patch||[]
+ return '<div class="'+(compact?'patchStrip':'patchCards')+'">'+rows.map((pair,j)=>'<div><b>'+korean[j]+'</b>'+pair.map(c=>compact?portrait(c):chip(c)).join('')+'</div>').join('')+'</div>'
+}
+function patchPanel(me){
+ if(!s.turn?.patch)return ''
+ const seen=s.turn.scouts?.[me]||[]
+ return '<section class="patchPanel"><div><h3>패치 '+patchNumber(s)+'　메타 챔피언 +2</h3><p>다음 패치까지 '+(20-patchCount(s)%20)+'경기</p>'+patchView()+'</div><div><h3>다음 패치 예고　'+seen.length+'/10</h3>'+(seen.map(chip).join('')||'메타분석 D6 ≥ 4 성공')+'<br>'+(me?btn('manage','분석|0','메타분석 · 행동력 1','',!s.turn.ap[me]||seen.length===10):'')+'</div></section>'
+}
+function synergyPick(player,champ,showZero=false){
+ const n=player?.mastery?.[champ]||0
+ return '<span class="synergyPick'+(n?' mastered':'')+'">'+chip(champ)+(n||showZero?' <b>+'+n+'</b>':'')+'</span>'
+}
+let synergyGroup='0-1'
+function synergyMenu(){
+ return '<select id="synergyGroup" aria-label="시너지 훈련 포지션">'+[['0-1','탑-정글'],['2-1','미드-정글'],['3-4','원딜-서폿']].map(([v,label])=>'<option value="'+v+'" '+(synergyGroup===v?'selected':'')+'>'+label+'</option>').join('')+'</select>'
+}
+function draftPairs(m,me){
+ if(!m||!me||!m.pair.includes(me))return []
+ const t=s.teams[me],slots=m.bySide[m.pair.indexOf(me)]
+ const unavailable=new Set([...m.bans,...m.picks,...m.sets.flatMap(z=>z.picks)])
+ const fits=(j,c)=>slots[j]?slots[j]===c:!unavailable.has(c)
+ return combos(t).flatMap(([a,b,x,y],n)=>{
+  const v=pairProgress(t,n)
+  if(!v||!fits(a,x)||!fits(b,y))return []
+  return [{a,b,x,y,n,active:slots[a]===x&&slots[b]===y,bonus:v.bonus+(s.turn?.incidents?.[me]?.link||0),games:v.games}]
+ })
+}
+function synergyList(me,train=false,m=s.live){
+ if(!train){
+  const rows=draftPairs(m,me).map(({a,b,x,y,active,bonus,games})=>{
+   const players=s.teams[me].players
+   return '<div>'+synergyPick(players[a],x)+' 🔗 '+synergyPick(players[b],y)+' · '+(active?'<b class="gold">발동</b>':'선택 가능')+' · 각각 +'+bonus+' · '+games+'세트</div>'
+  }).join('')
+  return '<div class="combos">'+(rows||'<p>이번 밴픽에서 사용할 수 있는 시너지가 없습니다.</p>')+'</div>'
+ }
+ const t=s.teams[me]
+ const rows=combos(t).map((pair,n)=>{
+  const [i,j,c,d]=pair
+  if(i+'-'+j!==synergyGroup)return ''
+  const v=pairProgress(t,n),reason=inactive(t,n)
+  return '<div>'+synergyPick(t.players[i],c,true)+'<span>–</span>'+synergyPick(t.players[j],d,true)+btn('manage','시너지|v2|'+pair.join('|'),reason||(v?'완료 +'+v.bonus:'훈련 · 1 AP'),'',!!reason||!!v||!!s.market||!s.turn?.ap[me])+'</div>'
+ }).join('')
+ return '<div class="combos">'+(rows||'<p>선수단 → 시너지에서 조합을 등록하세요.</p>')+'</div>'
+}
+function linkHints(m,i,j,c){
+ const me=currentView?.me
+ if(!c||m.pair[i]!==me)return ''
+ return draftPairs(m,me).map(({a,b,x,y,active,bonus})=>{
+  if(!(j===a&&c===x||j===b&&c===y))return ''
+  return '<span class="partner">🔗'+chip(j===a?y:x)+(active?' +'+bonus:'')+'</span>'
+ }).join('')
+}
+let deal={slots:[],cash:0}
+function tradeText(o){
+ return o.from+'　'+o.names[0].join(', ')+(o.cash>0?' + '+o.cash+'억':'')+'　⇄　'+o.to+'　'+o.names[1].join(', ')+(o.cash<0?' + '+(-o.cash)+'억':'')
+}
+function squadMenu(){
+ const current=tab==='squad'
+ return '<details class="squadMenu"><summary class="'+(current?'hot':'')+'">선수단 ▾</summary><div>'+btn('squadPage','info','기본정보',current&&squadPage==='info'?'hot':'')+btn('squadPage','synergy','시너지',current&&squadPage==='synergy'?'hot':'')+btn('squadPage','contracts','재계약',current&&squadPage==='contracts'?'hot':'')+'</div></details>'
+}
+function squadSynergies(t){
+ const list=combos(t),edit=canEditPairs(s,t.id)
+ const title='<h3>선수단 · 시너지　'+list.length+' / 6　◆ × ◆ '+Number(list.some(p=>doubleSig(t,p)))+' / 1</h3>'
+ const hint='<p>포지션별 2개 · 같은 챔피언 최대 2개 조합 · 시그니처끼리는 팀당 1개. 등록과 삭제는 무료입니다.</p><p>연습실에서 한 번 훈련하면 각각 +1, 7세트에 +2, 14세트에 최대 +3입니다. 찬스가 발동하면 일시적으로 최대 +4까지 적용됩니다. 선수 교체 시 한 단계 하락하며 미보유 시 비활성화됩니다.</p>'
+ const archive=t.previousPairs?.length?'<details><summary>개편 전 시너지 기록</summary><p>누적 세트가 많은 조합부터 등록 한도에 맞춰 이전했습니다.</p>'+t.previousPairs.map(({pair,games})=>'<p>'+pair.slice(2).join(' × ')+' · '+games+'세트</p>').join('')+'</details>':''
+ return '<section>'+title+hint+archive+(edit?'':'<p>경기와 이적 절차가 끝난 뒤 편집할 수 있습니다.</p>')+lanesForPairs.map(([a,b])=>{
+  const p=t.players[a],q=t.players[b],count=list.filter(r=>r[0]===a).length
+  const cards=list.map((pair,n)=>{
+   const [i,j,x,y]=pair
+   if(i!==a)return ''
+   const d=t.duos[n],why=inactive(t,n),progress=pairSteps(d),maxed=progress===14
+   return '<article><div><span>'+signatureMark(p,x)+chip(x)+' – '+signatureMark(q,y)+chip(y)+'</span>'+btn('pair','drop|'+pair.join('|'),'삭제','',!edit)+'</div><div><strong>'+(why?'비활성 · '+why:d.trained?'각각 +'+pairBonus(d):'미훈련')+'</strong><span>'+(d.trained?d.games+'세트 · '+(maxed?'MAX':'다음까지 '+(7-progress%7)+'세트'):'연습실 · 1 AP')+'</span></div><progress max="7" value="'+(maxed?7:progress%7)+'"></progress></article>'
+  }).join('')
+  const options=edit&&count<2?'<details><summary>＋ 조합 등록</summary>'+Object.keys(p.mastery).flatMap(x=>Object.keys(q.mastery).map(y=>{
+   const pair=[a,b,x,y],why=pairError(t,pair)
+   return btn('pair','add|'+pair.join('|'),signatureMark(p,x)+x+' +'+p.mastery[x]+' × '+signatureMark(q,y)+y+' +'+q.mastery[y]+(why?' · '+why:''),'',!!why)
+  })).join('')+'</details>':''
+  return '<h4>'+korean[a]+' · '+korean[b]+'　'+p.name+' × '+q.name+'　'+count+'/2</h4><div class="rosterPairs">'+cards+'</div>'+options
+ }).join('')+'</section>'
+}
+function squad(me){
+ const t=s.teams[me]
+ if(!t)return '<section>관전 중입니다.</section>'
+ if(squadPage==='synergy')return squadSynergies(t)
+ if(squadPage==='contracts')return contracts(me)
+ return '<h3>선수단 · 기본정보</h3><details><summary>폼과 선수 가치</summary><p>폼은 경기 점수에 영향을 주지 않습니다. 시장가치는 폼 1당 5%, 재계약 요구액은 폼 ±2에서 ±5%, ±3에서 ±10% 변합니다.</p><p>세트마다 두 선수의 최종 점수를 비교해 우세 시 폼 +1, 열세 시 −1, 동점이면 유지합니다. 시리즈 종료 후 업셋 보정까지 반영한 뒤 폼이 ±1이면 30%, ±2이면 60%, ±3이면 80% 확률로 0에 한 칸 가까워집니다. 폼 범위는 −3~+3입니다. 평균 기량이 0.5 이상 낮은 팀이 시리즈에서 승리하면 승팀 전원 폼 +1, 패팀 전원 −1입니다. 1.0 이상 차이면 각각 +2, −2입니다. 그룹 대항전은 제외합니다. </p></details>'+t.players.map(p=>'<section class="squadPlayer"><div>'+headshot(p)+'<strong>'+roleMark(p.role)+p.name+'</strong>　'+korean[lanes.indexOf(p.role)]+'<br>'+(p.realName||'')+' · '+p.age+'세<br>'+profileText(p,true)+'</div><div><div class="squadStats">'+[...attrs,'기량','포텐셜'].map((k,i)=>'<div>'+k+'<b>'+(i===4?rating(p):i===5?p.potential:p.ability[k])+'</b></div>').join('')+'</div>'+Object.entries(p.mastery).map(([c,v])=>chip(c)+' +'+v).join('　')+'</div><div>연봉 <b>'+p.salary+'억</b><br>계약 만료 · '+p.until+' 시즌 종료'+(p.extension?'<br><b>'+p.extension.start+'년부터 '+p.extension.salary+'억</b>':'')+'<br>시장가치 '+value(p)+'억<br>'+formImpact(p)+'<br>POG '+(p.seasonPog||0)+'회</div></section>').join('')
+}
+const bids=new Map()
+function bidKey(p){return [currentView.roundId,s.year,currentView.me,p.name,p.until,salaryDemand(p).salary,s.cup?'LCK':'CUP',s.turn?.n||0].join('|')}
+import {amount3,capTotal,luxuryTax,discount,canExtend,canHire,tradeLimit} from './cap.mjs'
+function capPanel(t){
+ const used=capTotal(t.players),reserved=capTotal(t.players,true),r=t.capReceipt
+ return '<div class="outcome"><b>샐러리캡　'+used+' / 25억</b>　연장 반영 '+reserved+'억　예상 사치세 '+luxuryTax(used)+'억'+
+ (r?'<p>'+r.year+'년 정산 · '+r.rank+'위　납부 '+r.tax+'억　배분 '+r.share+'억</p>':'')+
+ '<details><summary>한도와 사치세 계산</summary>현 연봉과 연장 반영 총액 각각 25억 한도 · 트레이드와 타 팀 FA 이적 시 근속 초기화 · 3년 차부터 20%, 5년 차부터 40% 공제 (실제 연봉 유지)<br>시즌 전환 시 20~23억 구간 초과액의 100%, 23억 초과분의 200%를 보유 자금 내에서 납부합니다. 정규시즌 10~6위에 각각 35%, 25%, 20%, 15%, 5%를 배분합니다.</details></div>'
+}
+function dayResult(x){
+ return x.die==null?'':' <small>컨디션 D6 '+x.die+' ('+(x.daily>0?'+':'')+x.daily+')</small>'
+}
+function contracts(me){
+ const t=s.teams[me]
+ if(!t)return '<section>관전 중입니다.</section>'
+ const payroll=amount3(t.players.reduce((n,p)=>n+p.salary,0))
+ const next=amount3(t.players.reduce((n,p)=>n+(p.until<=s.year?0:p.extension?.start===s.year+1?p.extension.salary:p.salary),0))
+ const count=t.players.filter(p=>p.until===s.year).length
+ return '<section><div class="row"><h3>'+me+' · 선수 재계약</h3><b>올해 만료 '+count+'명　보유 자금 '+t.cash+'억</b></div>'+capPanel(t)+'<p>이번 시즌 연봉 합계 '+payroll+'억　·　다음 시즌 확정 연봉 '+next+'억</p><p>행동력 소모 없이 기존 계약을 1~3년 연장합니다. 새 연봉은 연장 기간에만 적용되며 계약은 이적해도 유지됩니다. 은퇴 시 계약이 종료됩니다.</p><p>팀 부진(−20%p)과 이적 희망(−30%p)은 중첩됩니다. 요구액을 초과하면 0.5억당 수락 확률이 10%p씩 올라갑니다. 100%에 도달하면 더 올릴 필요가 없습니다. 거절 후 같은 턴에는 0.5억 이상 올려 다시 제안하세요.</p><details><summary>연봉 요구 기준</summary><p>기량 4.5 이상 또는 시즌 POG 3회 이상인 인기 선수는 +1억을 요구합니다. 최근 최대 10세트 중 5세트 이상 출전하면 승률 60% 이상은 +1억, 80% 이상은 +2억입니다. 두 조건을 합산한 금액에 폼 ±2는 ±5%, ±3은 ±10%를 적용합니다. 최저 요구액은 0.5억입니다. 팀 부진은 현재 대회에서 5매치 이상 치르고 최근 최대 10매치 승률이 40% 미만일 때 적용됩니다.</p></details></section>'+
+ [...t.players].sort((a,b)=>a.until-b.until).map(p=>{
+ const q=salaryDemand(p),e=p.extension
+ const recent=q.games?'최근 '+q.games+'세트 '+q.wins+'승 '+(q.games-q.wins)+'패':'최근 출전 없음'
+ const i=t.players.indexOf(p),key=bidKey(p)
+ const {min,max,last,poor,wins,games}=offerTerms(s,me,p,q.salary)
+ const amount=Math.min(max,Math.max(min,bids.get(key)??q.salary))
+ const {chance}=offerTerms(s,me,p,amount)
+ const capOK=canExtend(t,p,amount)
+ const buttons=(poor?'<p class="down">팀 부진 · 최근 '+games+'매치 '+wins+'승 '+(games-wins)+'패 · −20%p</p>':'')+(p.request?'<p class="down">이적 희망 · −30%p</p>':'')+(last?'<p class="down">제안 거절 · '+last.years+'년 연봉 '+last.offer+'억　기존 계약 유지</p>':'')+
+ '<div class="salaryBid">제안 연봉 '+btn('bid',i+'|'+(amount-.5),'−0.5억','',amount<=min)+'<strong>'+amount+'억</strong>'+btn('bid',i+'|'+(amount+.5),'+0.5억','',amount>=max)+'<b>수락 확률 '+chance+'%</b></div>'+
+ (capOK?'':'<p class="down">연장 시 25억 한도 초과 · 제안 연봉을 낮춰 주세요.</p>')+[1,2,3].map(n=>btn('extendContract',[p.name,n,q.salary,p.until,amount].join('|'),n+'년 제안 · 총 '+amount3(amount*n)+'억','',!capOK)).join('')
+ return '<section class="contractCard"><div>'+headshot(p)+'<strong>'+roleMark(p.role)+p.name+'</strong>　'+(p.until===s.year?'<b class="gold">올해 만료</b>':p.until+'년까지')+'<br>현재 연봉 '+p.salary+'억 · '+(p.tenure||1)+'년 차 · 캡 공제 '+discount(p)+'%</div><div>'+(e?'<b>제안 수락 · 재계약 완료</b><br>'+e.start+'~'+p.until+'년 · 연봉 '+e.salary+'억':s.champion?'시즌 종료':'<b>요구 연봉 '+q.salary+'억</b><br>'+formImpact(p)+'<br>보정 전 '+q.base+'억 · '+(q.star?'★ 인기 +1억　':'')+recent+(q.form?' · 호성적 +'+q.form+'억':'')+(q.salary===p.salary?' · 동결':'')+'<div>'+buttons+'</div>')+'</div></section>'
+ }).join('')
+}
+function transfers(me){
+ const m=s.market,t=s.teams[me],done=m?.done.includes(me)
+ let html='<section><div class="row"><h2>이적시장　'+(m?m.name:'휴장')+'</h2><b>'+(t?me+'　보유 자금 '+t.cash+'억':'관전 중')+'</b></div>'
+ if(t)html+=capPanel(t)
+ const requests=s.ids.flatMap(id=>s.teams[id].players.filter(p=>p.request).map(p=>id+' · '+p.name))
+ if(requests.length)html+='<p>이적 희망　'+requests.join('　/　')+'</p>'
+ if(m&&t){
+ html+='<p>협상 종료　'+m.done.length+' / '+currentView.humans.length+'명　·　행동력 소모 없음　·　선수당 한 번만 이적</p>'
+ if(!done){
+ const targets=s.ids.filter(x=>x!==me&&!m.done.includes(x))
+ if(!targets.includes(deal.to)||deal.window!==m.name)deal={to:targets[0],slots:[],cash:0,window:m.name}
+ const b=s.teams[deal.to]
+ html+=targets.map(x=>btn('target',x,x,deal.to===x?'hot':'')).join('')
+ if(b){
+ const over=deal.slots.length&&tradeLimit(t,b,deal.slots)
+ const player=p=>headshot(p)+roleMark(p.role)+p.name+' '+profileText(p,true)+(popular(p)?' ★ 인기':'')+(p.request?' <b>이적 희망</b>':'')+'　연봉 '+p.salary+'억 · '+p.until+'년까지'+(p.extension?' ('+p.extension.start+'년부터 '+p.extension.salary+'억)':'')+'　기량 '+rating(p)+'　포텐셜 '+p.potential+'　<b>'+value(p)+'억</b><br>'+formImpact(p)
+ html+='<h3>'+deal.to+'　'+b.cash+'억　'+(currentView.humans.includes(deal.to)?'유저':b.style+'형 AI')+'</h3><p>교환할 포지션을 하나 이상 선택하세요. 금액은 예상 시장가치입니다.</p><div class="scroll"><table><tr><th>포지션<th>보낼 선수<th>받을 선수</tr>'+t.players.map((p,i)=>{
+ const q=b.players[i],off=[p,q].some(z=>m.moved.includes(z.name))
+ return '<tr><td>'+btn('slot',i,korean[i]+(off?' 이적 완료':''),deal.slots.includes(i)?'hot':'',off)+'<td>'+player(p)+'<td>'+player(q)+'</tr>'
+ }).join('')+'</table></div><p>추가 이적료　<select id="direction"><option value="1">지급</option><option value="-1" '+(deal.cash<0?'selected':'')+'>수령</option></select> <input id="fee" type="number" min="0" step="0.5" value="'+Math.abs(deal.cash)+'"> 억　'+btn('sendOffer','제안',deal.id?'역제안 보내기':'제안 보내기','hot',!deal.slots.length||!!over)+'</p>'+(over?'<p class="down">'+over+' · 교환 후 샐러리캡 25억 초과</p>':'')
+ }
+ html+=btn('finish','협상 종료')+(m.invited?.includes(me)?'':btn('invite','AI 제안 요청'))+'<p>모든 감독이 종료하면 다음 일정이 시작됩니다. 종료 시 대기 중인 내 제안은 만료됩니다.</p>'
+ }else html+='<b>다른 감독이 협상을 마칠 때까지 기다리는 중입니다.</b>'
+ html+='<h3>받은 제안과 보낸 제안</h3>'+m.offers.map(o=>'<div class="outcome">'+tradeText(o)+'　'+o.status+(o.status==='대기'?(o.to===me?btn('accept',o.id,'수락','hot')+btn('reject',o.id,'거절')+btn('counter',o.id,'역제안'):btn('cancel',o.id,'취소')):o.status==='최종 확인 대기'&&o.from===me?btn('finalize',o.id,'최종 결정','hot'):'')+'</div>').join('')
+ }
+ html+='</section><section><h3>이적 뉴스</h3>'+(s.news?.map(o=>'<p>'+o.window+'　'+tradeText(o)+'</p>').join('')||'성사된 거래가 없습니다.')+'</section>'
+ return html+(t?'<section><h3>구단 재정</h3>초기 자금 '+money.initial+'억'+(t.ledger||[]).slice().reverse().map(z=>'<div>'+z.label+'　'+(z.n>0?'+':'')+z.n+'억</div>').join('')+'</section>':'')
+}
+import {money} from './market.mjs'
+
+function development(me){
+ const t=s.teams[me],day=s.turn,ap=s.market?0:day?.ap[me]||0
+ const setup=!s.cup&&!s.history.length&&!day
+ if(!t||s.champion)return ''
+ 
+ const people=t.players.map((p,i)=>{
+ const known=Object.keys(p.mastery)
+ const choice=[p.signature,...known].find(c=>c&&trainingRule(p,c,s).available)||(!fullPool(s,p)&&pool.find(c=>positions[c].includes(p.role)&&trainingRule(p,c,s).available))
+ const remove=canForget(s,me,p)
+ const poolLabel=s.poolLimit===4?'<div class="poolCount">챔피언풀 '+known.length+'/4'+(remove?' · 삭제 시 숙련도 초기화 · 행동력 소모 없음':'')+'</div>':''
+ return '<div class="player">'+headshot(p)+'<b>'+p.name+'</b> <span class="practiceRole">'+roleMark(p.role)+korean[lanes.indexOf(p.role)]+'</span>'+(p.request?' <span class="down">이적 희망</span>':'')+'　'+p.age+'세 '+(p.realName?'· '+p.realName+' ':'')+'· 기량 '+rating(p)+' · 포텐셜 '+p.potential+'　'+value(p)+'억　'+(p.wins||0)+'승 '+((p.games||0)-(p.wins||0))+'패<p>'+profileText(p,false)+' · 연봉 '+p.salary+'억 · '+p.until+'년까지</p>'+(p.adapt?btn('manage','팀워크|'+i,'팀워크 훈련 · −'+penalty(p)+' / 잔여 '+p.adapt+'경기','',!ap):'')+'<br>'+attrs.map(k=>btn('manage','코칭|'+i+'|'+k,k+' '+p.ability[k]+(p.ability[k]>=statCap?' (최대)':''),'',p.ability[k]>=statCap||!ap||rating(p)>=6||!p.potential)).join('')+poolLabel+'<p>'+known.map(c=>'<span class="masteryIcon">'+portrait(c)+signatureMark(p,c)+c+' +'+p.mastery[c]+(remove?btn('forgetChampion',i+'|'+c+'|'+p.name,'삭제','forgetBtn'):'')+'</span>').join('　')+'</p>'+(ap&&choice?btn('trainList',i,trainingLabel(p,choice)+' ▾')+btn('train',i,'훈련 · 1 AP'):ap&&!p.potential?'<small>포텐셜 부족 · 숙련도 2까지만 무료</small>':'')+'</div>'
+ }).join('')
+ return '<section class="synergyTraining"><div class="row"><h3>시너지 훈련　'+synergyMenu()+'</h3><b>조합당 1 AP　·　숫자 = 숙련도 · 금색 = 숙련 챔피언</b></div><p>한 번 훈련하면 각각 +1, 7세트에 +2, 14세트에 최대 +3. 추가 훈련은 필요 없습니다. '+btn('squadPage','synergy','조합 관리')+'</p>'+synergyList(me,true)+'</section><section><h3>'+me+' 선수 코칭　<b>행동력 '+ap+' / 3</b></h3><details><summary>시그니처 · 선수 특성 안내</summary><p>◆ 시그니처는 이적해도 유지되며 훈련 주사위 +1, 최대 숙련도 6입니다. 챔피언풀에 없으면 직접 습득하세요. 1~2는 포텐셜 무료, 3~6은 성공 시 포텐셜 1을 소모합니다.</p><p>특성 효과는 −2~+2로 제한됩니다. 새 시즌에 26세 이상이면 능력치가 2 이상인 항목 중 최대 두 개가 무작위로 1씩 하락합니다.</p>'+Object.entries(traits).map(([k,v])=>'<p>'+k+' · '+v+'</p>').join('')+'</details><h3>선수단 · '+(setup?'초기 챔피언풀 및 숙련도':'능력치 버튼으로 코칭 (최대 8) · 챔피언 선택 후 훈련')+'</h3><div class="grid">'+people+'</div></section>'
+}
+function report(z){
+ if(!z?.lanes)return ''
+ return (z.pog?'<b>★ POG · '+z.pog+'</b>':'')+'<h3>'+z.pair.join(' vs ')+'</h3><table><tr><th>'+z.pair[0]+'<th>라인<th>'+z.pair[1]+'</tr>'+z.lanes.map(l=>{
+ const v=l.values.map((x,i)=>'<td class="'+(l.d===(i?-1:1)?'gold':'')+'">'+roleMark(l.role)+(x.player||'')+traitOf(x.player)+' '+chip(x.champ)+' '+x.key+' '+x.base+(x.extra==null?'': (x.mastery<0?' − 1':' + '+x.mastery)+' + '+x.boost+' + '+x.synergy+' − '+x.loss+' − '+(x.repeat||0)+(x.advantage<0?' − 1':' + '+x.advantage)+(x.condition==null?'':' + ('+x.condition+')'))+dayResult(x)+' = '+x.total+'</td>')
+ return '<tr>'+v[0]+'<th>'+l.role+'</th>'+v[1]+'</tr>'
+ }).join('')+'</table><p>능력치 + 숙련도 + 패치 + 시너지 − 적응 페널티 − 운영 반복 페널티 + 상성 + 특성'+(z.lanes[0]?.values[0]?.die?' + 세트 컨디션 (D6 순서대로 −2, −1, 0, 0, +1, +2)':'')+'</p>'+(z.upset?'<p class="gold">업셋 · '+z.upset.win+' 승리 · 평균 기량 차이 '+z.upset.gap.toFixed(2)+'</p>':'')
+}
+import {faces} from './portraits.mjs'
+import {positions} from './roster.mjs'
+const lanes=['TOP','JGL','MID','BOT','SUP'],korean=['탑','정글','미드','원딜','서폿']
+const paths=['M3 19V3H19L15 7H7V15Z','M12 21L3 10L9 13L6 2L13 11L19 2L16 14L22 9Z','M2 17L17 2H22V7L7 22H2Z','M21 5V21H5L9 17H17V9Z','M1 5L10 8L12 4L14 8L23 5L18 13L14 11L12 22L10 11L6 13Z']
+let roleFilter=''
+function headshot(p){
+ if(p.debut)return '<span class="rookie">신인</span>'
+ return '<img class="headshot" alt="'+p.name+'" src="/players/'+encodeURIComponent(p.name)+'">'
+}
+function portrait(c){
+ if(!c)return '<span class="face">?</span>'
+ return '<img class="face" data-name="'+c+'" src="/portraits/'+faces[c]+'.jpg" alt="'+c+'" title="'+c+'" decoding="async">'
+}
+function chip(c){return c?'<span class="chip">'+portrait(c)+c+'</span>':''}
+function draftStats(p){
+ return '<div class="draftStats">'+attrs.map(k=>'<span>'+k+' <strong>'+p.ability[k]+'</strong></span>').join('')+'</div>'
+}
+function draftMastery(x,v,c,meta,m,locked,p){
+ const status=m.bans.includes(x)?' data-banned="true" title="이번 세트 밴"':
+  m.picks.includes(x)?' data-picked title="이번 세트에 이미 선택된 챔피언"':
+  locked.has(x)?' data-locked title="피어리스 제한 · 이전 세트에서 선택한 챔피언"':
+  meta.has(x)?' data-meta="true" title="이번 패치 메타 챔피언"':''
+ const badge=m.picks.includes(x)?'픽':locked.has(x)?'잠금':''
+ return '<div class="'+(c===x?'gold':'')+' masteryIcon"'+status+'>'+portrait(x)+signatureMark(p,x)+(badge?'<small>'+badge+'</small>':'')+x+' +'+v+'</div>'
+}
+function draftStage(m){
+ const n=Number(m.id?.split('-M')[1])
+ if(m.type==='PO')return 'PO '+(s.cup?['','UB R1','UB R1','UB R2','UB R2','LB R1','LB R2','UB R3','LB R3','LB FINAL','FINAL']:['','UB R1','UB R1','LB R1','UB R2','UB R2','LB R2','UB R3','LB R3','LB FINAL','FINAL'])[n]+' · M'+n
+ if(m.type==='PI')return 'PI '+(n===(s.cup?3:5)?'FINAL':(s.cup?n:n<=2?1:2)+'R')+' · M'+n
+ if(m.type==='G')return (m.week===3?'SUPER WEEK':'CUP W'+m.week)+' · '+m.id
+ return (m.type==='RS'?'LCK R'+m.round:'타이브레이커')+' · '+m.id
+}
+function mobileBoard(m,center){
+ const locked=new Set(m.sets.flatMap(set=>set.picks))
+
+ const bans=[[],[]]
+ m.bans.forEach((c,i)=>bans[m.first^(i%2)^Number(i>=6)].push(c))
+ const sides=m.pair.map((id,i)=>'<article><h3>'+id+(i===m.first?' · 선픽':'')+'<b>'+m.score[i]+'</b></h3><div class="draftCoach">'+coachName(s.teams[id])+' 감독</div>'+s.teams[id].players.map((p,j)=>{
+ const c=m.bySide[i][j],meta=new Set(s.turn?.patch?.[j]||[])
+ return '<div class="slot" data-team="'+id+'" data-lane="'+j+'"><div>'+portrait(c)+(c||korean[j])+linkHints(m,i,j,c)+'</div><div><b>'+headshot(p)+roleMark(p.role)+p.name+'</b>'+draftStats(p)+traitButtons(p)+(s.turn?.incidents?.[m.pair[i]]?.kind===7&&s.turn.incidents[m.pair[i]].player===p.name?'<small> 메타 +1</small>':'')+Object.entries(p.mastery).map(([x,v])=>draftMastery(x,v,c,meta,m,locked,p)).join('')+'</div></div>'
+ }).join('')+'<div class="lineup bans">'+Array.from({length:5},(_,j)=>'<div>'+portrait(bans[i][j])+(bans[i][j]||'BAN')+'</div>').join('')+'</div></article>')
+ return '<div class="duel mobileBoard">'+sides[0]+'<div class="centerDraft">'+center+'</div>'+sides[1]+'</div>'
+}
+const mobileDraft=typeof window!=='undefined'&&window.matchMedia?.('(max-width:850px), (pointer:coarse) and (max-width:1024px)')
+mobileDraft?.addEventListener?.('change',()=>{
+ if(!currentView||!root.querySelector('.arena .duel'))return
+ const search=document.getElementById('search')?.value,pos=document.getElementById('pos')?.value,previousPage=page
+ render(currentView)
+ if(search&&document.getElementById('search'))document.getElementById('search').value=search
+ if(pos&&document.getElementById('pos'))document.getElementById('pos').value=pos
+ page=previousPage;filterChamps();tick()
+})
+function board(m,center){
+ const locked=new Set(m.sets.flatMap(set=>set.picks))
+ const bans=[[],[]]
+ m.bans.forEach((c,i)=>bans[m.first^(i%2)^Number(i>=6)].push(c))
+ const pools=[],cards=[],strikes=[],teams=[]
+ m.pair.forEach((id,i)=>{
+ const t=s.teams[id],order=i?[0,1,2,3,4]:[4,3,2,1,0]
+ pools.push('<article><h3>'+id+'<small>'+coachName(t)+' 감독</small></h3>'+t.players.map((p,j)=>{
+ const c=m.bySide[i][j],meta=new Set(s.turn?.patch?.[j]||[])
+ return '<div class="slot" data-team="'+id+'" data-lane="'+j+'"><b>'+headshot(p)+p.name+' '+traitButtons(p)+(s.turn?.incidents?.[id]?.kind===7&&s.turn.incidents[id].player===p.name?' 메타 +1':'')+'</b><div>'+Object.entries(p.mastery).map(([x,v])=>draftMastery(x,v,c,meta,m,locked,p)).join('')+'</div></div>'
+ }).join('')+'</article>')
+ cards.push('<div class="five">'+order.map(j=>{
+ const p=t.players[j],c=m.bySide[i][j]
+ return '<div class="pickCard">'+(c?portrait(c):roleMark(p.role))+'<div>'+(c?'<small>'+c+'</small>':'')+'<b>'+p.name+'</b>'+draftStats(p)+'</div>'+linkHints(m,i,j,c)+'</div>'
+ }).join('')+'</div>')
+ strikes.push('<div class="strike">'+order.map(j=>bans[i][j]?'<i>'+portrait(bans[i][j])+'</i>':'<i>╲</i>').join('')+'</div>')
+ teams.push('<div><span class="teamLabel"><img alt="" src="/logos/'+id+(id==='DNS'?'.webp':'.png')+'">'+id+'</span><strong>'+m.score[i]+'</strong></div>')
+ })
+ const history=m.sets.map((set,n)=>'<div>'+[...(set.bySide?.[0]||set.picks.slice(0,5))].reverse().map(portrait).join('')+'<b>S'+(n+1)+'</b>'+(set.bySide?.[1]||set.picks.slice(5)).map(portrait).join('')+'</div>').join('')
+ const score='<div class="castScore"><b>'+draftStage(m)+'</b><small>BO'+m.bo+'　SET '+(m.sets.length+1)+'</small><div>'+teams[0]+'<small>VS</small>'+teams[1]+'</div><small>'+m.pair[m.first]+' 선픽</small></div>'
+ return '<div class="broadcast"><div class="duel">'+pools[0]+'<div class="centerDraft">'+center+'</div>'+pools[1]+'</div><div class="ribbon">'+strikes[0]+'<div class="prior" style="--sets:'+Math.max(1,m.sets.length)+'">'+(history||'FEARLESS　·　이전 세트 없음')+'</div>'+strikes[1]+'</div><div class="linecast">'+cards[0]+score+cards[1]+'</div></div>'
+}
+let deskTab='choose'
+function draftRole(c,role){
+ if(role==='TOP'&&['벡스','니달리','마스터이','쉬바나','케인'].includes(c.replaceAll(' ','')))return false
+ if(role==='SUP'&&c==='세트')return false
+ return !role||positions[c].includes(role)
+}
+function roleMark(role){
+ const j=lanes.indexOf(role)
+ if(j<0)return ''
+ return '<svg class="roleMark" viewBox="0 0 24 24" role="img" aria-label="'+korean[j]+'"><title>'+korean[j]+'</title><path fill="currentColor" d="'+paths[j]+'"/></svg>'
+}
+function signatureMark(p,c){
+ return c&&c===p.signature?'<span class="gold" title="시그니처 챔피언">◆</span>':''
+}
+function trainingLabel(p,k){
+ const {target,blocked,need,bonus,max,available}=trainingRule(p,k,s)
+ const label=signatureMark(p,k)+chip(k)+' '
+ if(fullPool(s,p)&&!Object.hasOwn(p.mastery,k))return label+'4/4 · 자리 없음'
+ if(target>max)return label+max+' · 최대 숙련도'
+ if(blocked)return label+'4 · 다른 일반 챔피언 5 보유'
+ return label+(target-1)+' → '+target+' · '+(!available?'포텐셜 부족':need?'D6'+(bonus?' + 1':'')+' ≥ '+need+' · 성공 시 포텐셜 −1':'확정 · 포텐셜 0')
+}
+function trainingList(index){
+ const player=s.teams[currentView.me].players[index]
+ modal.innerHTML=btn('close','닫기')+'<h3>'+roleMark(player.role)+player.name+' · 훈련할 챔피언 선택</h3><p>훈련은 1 AP입니다. 목표 1~2는 확정이며 포텐셜이 필요 없습니다. 3~6은 성공할 때만 포텐셜 1을 씁니다. 일반 챔피언은 하나만 5까지, ◆ 시그니처는 별도로 6까지 성장하며 주사위에 +1을 받습니다.</p><p class="gold">◆ '+player.signature+' · 현재 +'+(player.mastery[player.signature]||0)+'</p>'+filters(player.role,'trainRole')+'<input id="findTrain" style="width:100%;margin:10px 0" placeholder="챔피언 검색"><div class="trainList"></div>'
+ const search=document.getElementById('findTrain'),list=modal.querySelector('.trainList')
+ function update(){
+ const role=modal.querySelector('.filters .hot').dataset.x
+ const query=search.value.replaceAll(' ','')
+ list.innerHTML=[player.signature,...pool.filter(k=>k!==player.signature)].filter(k=>(!role||positions[k].includes(role))&&k.replaceAll(' ','').includes(query)).map(k=>btn('trainPick',index+'|'+k,trainingLabel(player,k),'',!trainingRule(player,k,s).available)).join('')||'<p>검색 결과가 없습니다.</p>'
+ list.scrollTop=0
+ }
+ search.oninput=update
+ update()
+ modal.showModal()
+}
+function filters(selected=roleFilter,command='lane'){
+ return '<div class="filters">'+['',...lanes].map((x,i)=>btn(command,x,i?'<svg width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" d="'+paths[i-1]+'"/></svg>'+korean[i-1]:'전체',selected===x?'hot':'')).join('')+'</div>'
+}
+
+function tactics(m,a,me){
+ const side=m.pair.indexOf(me),team=s.teams[me],plan=m.plans[side],locked=currentView.submitted
+ const count=plan.filter(Boolean).length
+ const rival=s.teams[m.pair[1-side]]
+ const option=(i,k,body,tone='')=>btn('editPlan',i+'|'+k,body,(plan[i]===k?'selected ':'')+tone,locked)
+ const rows=team.players.map((p,i)=>{
+ const other=rival.players[i],c=m.bySide[side][i],opp=m.bySide[1-side][i]
+ const {counts,n}=recentPlans(s,m,other.name)
+ const player=(t,ch)=>'<div class="participant">'+headshot(t)+portrait(ch)+'<div><strong>'+roleMark(t.role)+t.name+'</strong> '+profileText(t,false)+'<br>'+ch+(t.mastery[ch]?' +'+t.mastery[ch]:' <b class="down">미숙련 −1</b>')+'</div></div>'
+ return '<div class="strategyRow"><div>'+korean[i]+'</div>'+player(p,c)+attrs.map(k=>{
+ const mods=bonuses(s,m,side,i,k),mine=p.ability[k]+mods.extra
+ return option(i,k,'<span>'+k+(mods.repeat?' <em class="repeat">반복 −'+mods.repeat+'</em>':'')+'</span><br><b>내 점수 '+mine+'</b>')
+ }).join('')+'<div class="rivalBox">'+player(other,opp)+'<small>'+(n?'최근 '+n+'세트 선택률':'최근 선택 기록 없음')+'</small><div class="rivalStats">'+attrs.map(k=>{
+ const mods=bonuses(s,m,1-side,i,k),raw=other.ability[k],total=raw+mods.extra
+ return '<div><span>'+k+(mods.repeat?' <em class="repeat">−'+mods.repeat+'</em>':'')+'</span><span>'+raw+' → <b>'+total+'</b></span>'+(n?'<span class="freq">'+Math.round(100*counts[k]/n)+'% · '+counts[k]+'회</span>':'')+'</div>'
+ }).join('')+'</div></div></div>'
+ }).join('')
+ return '<div class="strategy"><div class="row"><h3>운영방식 선택　'+count+' / 5</h3><span>상대 '+rival.id+' · 기본 → 보정 점수 (상성 제외) · 선택 비공개</span></div><div class="legendMatch">라인전 → 한타 → 운영 → 변수창출 → 라인전　·　상성 우세 +4 / 열세 −1 / 그 외 0 · 미숙련 −1 · 같은 운영 연속 선택 시 매번 −1 누적, 변경 시 초기화</div><div id="tactics">'+rows+
+ '</div>'+
+ '<div class="row"><span>'+(locked?'제출 완료 · 상대 팀을 기다리고 있습니다.':'완료 전까지 수정 가능 · 시간 초과 시 빈 항목만 AI가 선택합니다.')+'</span>'+btn('confirmPlan','확정',locked?'제출 완료':'선택 완료','hot',locked||count!==5)+'</div></div>'
+}
+
+import {calls,rules,forms,traits,awards,coachName,staff,formRates,salaryDemand,offerTerms} from './career.mjs'
+import {tiers,rates,rank,income,price,popular} from './fans.mjs'
+function traitOf(name){
+ const p=Object.values(s.teams).flatMap(t=>t.players).find(x=>x.name===name)
+ return p?' '+traitButtons(p):''
+}
+function formImpact(p){
+ const {trade,renewal}=formRates(p)
+ const pct=x=>(x>0?'+':'')+x+'%'
+ return '<small>폼 '+(p.form>0?'+':'')+(p.form||0)+' · 시장가치 '+pct(trade)+' · 재계약 요구액 '+pct(renewal)+'</small>'
+}
+function profileText(p,showForm=false){
+ const n=p.form||0
+ return (showForm?'<span title="개인 점수 우세 +1 · 열세 −1 · 동점 유지 (−3~+3)" class="mood '+(n>0?'up':n<0?'down':'')+'">'+forms[n+3]+' '+(n>0?'+':'')+n+'</span> ':'')+traitButtons(p)+(p.signature?' <span class="gold" title="훈련 주사위 +1 · 최대 숙련도 6">◆ 시그니처 '+p.signature+' +'+(p.mastery[p.signature]||0)+'</span>':'')
+}
+function traitButtons(p){
+ return (p.traits||[]).map(x=>'<button type="button" class="talent" data-trait="'+x+'" aria-label="'+x+' · '+traits[x]+'">'+x+'</button>').join(' ')
+}
+
+function coachOffice(me){
+ const t=s.teams[me]
+ if(!t)return '<section>관전 중입니다.</section>'
+ const seasons=[...(s.archive||[]),{year:s.year,cup:s.cup?s.cup.champion:s.champion,champion:s.cup?s.champion:null,record:[{id:me,w:s.cup?s.history.filter(m=>m.win===me).length:0,l:s.cup?s.history.filter(m=>m.lose===me).length:0}]}]
+ const records=seasons.map(y=>y.record.find(r=>r.id===me)||{w:0,l:0})
+ const sum=k=>records.reduce((n,r)=>n+r[k],0),w=sum('w'),l=sum('l')
+ const rate=(w,l)=>w+l?(100*w/(w+l)).toFixed(1)+'%':'—'
+ const trophies=(key,title)=>{
+ const years=seasons.filter(y=>y[key]===me)
+ return '<div>🏆 '+title+'<strong>'+years.length+'회</strong><small>'+(years.map(y=>y.year).join(' · ')||'우승 기록 없음')+'</small></div>'
+ }
+ return '<section><div class="row"><h3>'+me+' · '+coachName(t)+' 감독</h3><b>구단 자금 '+(t.cash??money.initial)+'억</b></div><div class="careerGrid"><div>LCK 통산 승률<strong>'+rate(w,l)+'</strong>'+w+'승 '+l+'패</div>'+trophies('champion','LCK')+trophies('cup','LCK CUP')+'</div><p>통산 전적은 정규시즌부터 플레이오프까지 집계합니다. LCK CUP은 우승 기록만 포함합니다.</p><details><summary>시즌별 전적</summary>'+records.map(({w,l},i)=>'<p>'+seasons[i].year+'　'+w+'승 '+l+'패　'+rate(w,l)+'</p>').reverse().join('')+'</details></section>'+fanPanel(t)
+}
+function fanPanel(t){
+ if(!t)return ''
+ const level=rank(t),next=tiers[level+1],q=t.mission
+ return '<section><div class="row"><h3>'+tiers[level][1]+' · 팬 '+t.fans.toLocaleString()+'명</h3><b>스폰서 '+income(t)+'억 / 턴</b></div>'+
+ (next?'<progress style="width:100%;accent-color:#61efd9" value="'+t.fans+'" max="'+next[0]+'"></progress>'+next[1]+'까지 '+(next[0]-t.fans)+'명':'👑 왕조 · 최고 등급')+
+ (q?'<div class="bet">팬 여론 · 3경기 중 2승 필요　'+q.played+'/3경기 · '+q.wins+'승<br>성공 +200명 / 실패 −150명</div>':'<p>2연패하면 다음 3경기에서 2승을 요구하는 여론 미션이 시작됩니다.</p>')+
+ '<details><summary>팬 변동과 수익 내역</summary>'+(t.fanLog||[]).map(x=>'<p>'+x.year+' · '+x.label+'　'+(x.change>0?'+':'')+x.change+'명 → '+x.after+'명</p>').join('')+'</details>'+
+ '<details><summary>명성 등급과 누적 혜택</summary>'+tiers.map(([n,title,perk])=>'<p>'+n+'명　'+title+' · '+perk+'</p>').join('')+rates.map(([n,c])=>n+'명부터 '+c+'억').join(' / ')+'<p>승리 +50 · 패배 −20 · 연속 3승마다 +100 · 도발 성공 +100 / 실패 −50 · 컵 우승 +500 · LCK 우승 +1000 · 최하위 −300 · 인기 선수 영입 +200 (기량 4.5 이상 또는 시즌 POG 3회 이상, 구단별 선수당 시즌 1회)</p></details></section>'
+}
+const newsClubs={}
+function clubSection(key,label,body){
+ const me=typeof currentView==='undefined'?null:currentView?.me
+ const club=s.ids.includes(newsClubs[key])?newsClubs[key]:s.ids.includes(me)?me:s.ids[0]
+ return '<section><h3>'+label+'　<select aria-label="'+label+' 팀 선택" data-newsclub="'+key+'">'+s.ids.map(id=>'<option value="'+id+'" '+(id===club?'selected':'')+'>'+id+' · '+s.teams[id].club+'</option>').join('')+'</select></h3>'+body(club)+'</section>'
+}
+
+function fanHeadlines(){
+ return clubSection('fans','팬 여론',id=>{
+ const t=s.teams[id]
+ return '<b>'+id+' · '+tiers[rank(t)][1]+' · '+t.fans+'명</b><p>'+(t.mission?'3경기 2승 요구 · '+t.mission.played+'경기 '+t.mission.wins+'승':'진행 중인 여론 미션이 없습니다.')+'</p>'
+ })+clubSection('news','구단별 소식',id=>(s.teams[id].fanNews||[]).map(x=>'<p>'+x.year+' '+x.label+'</p>').join('')||'아직 소식이 없습니다.')
+}
+function callLog(m){
+ return Object.entries(m.calls||{}).map(([id,c])=>'<div class="bet"><b>'+id+'</b> “'+calls[c.which]+'” '+(c.which===3?chip(c.target):'')+(c.success==null?'':c.success?'　<b>성공 · 팬 +100 · 1억</b>':'　<span class="down">실패</span>')+'</div>').join('')
+}
+function callChoices(m,me){
+ if(m.type==='GT')return ''
+ return callLog(m)+(s.ready.pending.includes(me)&&!m.calls?.[me]?'<details><summary>경기 전 도발 · 선택 사항</summary><p>준비 전에 하나만 선택하세요. 성공하면 팬 100명과 1억을 받습니다. 실패하면 팬 50명이 줄고 뉴스에 실립니다.</p>'+calls.map((text,i)=>'<div class="row">'+btn('taunt',i,text)+'<span>'+rules[i]+'</span></div>').join('')+'</details>':'')
+}
+function hall(a){
+ return '<section class="trophy"><small>'+a.year+'　LCK AWARDS</small><h2>🏆 '+a.champion+'　LCK 우승</h2><p>LCK CUP 우승　'+a.cup+'</p><div class="prizes">'+Object.entries(a.medals).map(([label,name])=>'<div><small>'+label+'</small><h3>'+name+'</h3></div>').join('')+'</div><h3>ALL-LCK</h3>'+a.all.map((row,i)=>'<p><b>'+['FIRST','SECOND','THIRD'][i]+'</b>　'+row.join('　')+'</p>').join('')+'</section>'
+}
+function awardScreen(view){
+ const a=awards(s),finished=s.cup&&s.champion
+ const tally=s.ids.map(id=>{
+ const records=[...(s.archive||[]),...(s.cup?[a]:[])]
+ const total=k=>records.reduce((v,r)=>v+(r.record.find(x=>x.id===id)?.[k]||0),0)
+ return '<tr><td>'+id+' · '+coachName(s.teams[id])+'<td>'+records.filter(r=>r.champion===id).length+'<td>'+total('w')+'승 '+total('l')+'패<td>'+(s.teams[id].fans||0)+' · '+tiers[rank(s.teams[id])][1]
+ }).join('')
+ const pairs=(o,ch)=>Object.entries(o).map(([name,[w,g]])=>(ch?chip(name):name)+' '+w+'/'+g).join('　')
+ return (finished?hall(a)+(view.isHost?btn('nextSeason',s.year,(s.year+1)+' 시즌 시작','hot'):'방장이 다음 시즌을 시작할 수 있습니다.'):'<section><h2>'+s.year+' 시즌 기록</h2>플레이오프 결승이 끝나면 수상자가 확정됩니다.</section>')+
+ '<section><h3>정규시즌 선수 순위</h3><p>최고 감독은 LCK 우승팀, 밴픽의 신은 승리 세트의 메타·시너지 보너스 합계 1위입니다. 파이널 MVP는 결승 승리 팀에서 선정합니다.</p><p>승리 팀에서 라인 점수 차가 가장 큰 선수에게 세트 POG를 수여합니다. 순위는 POG, 누적 점수 차, 라인 승수 순입니다. 신인상은 데뷔 시즌 또는 초기 19세 이하 선수에게 주어집니다.</p>'+
+ (a.rows.length?'<div class="scroll"><table><tr><th>선수<th>POG<th>라인 승률<th>평균 격차<th>상성 승률</tr>'+a.rows.map(r=>'<tr><td><details><summary>'+r.id+' · '+r.name+'</summary>'+traitOf(r.name)+'<br>챔피언 세트 승 / 출전<br>'+pairs(r.champ,true)+'<br>상대별 라인 승 / 대결<br>'+pairs(r.record,false)+'</details><td>'+r.pog+'<td>'+Math.round(100*r.w/r.g)+'%<td>'+(r.d/r.g).toFixed(1)+'<td>'+Math.round(100*r.edge/r.g)+'%</tr>').join('')+'</table></div>':'정규시즌 첫 경기부터 집계합니다.')+'</section>'+
+ '<section><h3>감독 통산 · 구단별</h3><table><tr><th>구단<th>LCK 우승<th>컵 제외 전적<th>팬</tr>'+tally+'</table></section>'+
+ [...(s.archive||[])].reverse().map(x=>'<details><summary>'+x.year+'년 시상식 · '+x.champion+'</summary>'+hall(x)+'</details>').join('')
+}
+function offNews(){
+ return s.events?'<section><h3>'+s.year+' 스토브리그</h3>'+(s.signings||[]).map(x=>'<p>'+x.name+'　'+x.from+' → '+x.to+' · '+x.years+'년 계약 · 연봉 '+x.salary+'억</p>').join('')+'<details><summary>은퇴 · FA · 신인 · 기량 변화</summary>'+s.events.map(e=>'<p>'+e+'</p>').join('')+'</details></section>':''
+}
+function freeAgency(view){
+ const t=s.teams[view.me],fa=s.fa,done=!t||fa.done.includes(view.me)
+ return '<section><small>OFFSEASON　/　'+s.year+'</small><h2>FA 시장</h2><p>시즌 지원금은 35억이며 월드 클래스 이상은 45억입니다. 인기 구단 이상은 FA 첫해 연봉이 1억 할인됩니다. 기존 계약은 유지됩니다. 계약 만료 및 은퇴 자리에는 1년 계약 신인이 배정됩니다. 신인 자리만 같은 포지션의 FA로 한 번 바꿀 수 있습니다. 첫해 연봉을 즉시 지급하며 신인 지급액은 반환되지 않습니다. 전원 마감 후 AI가 영입합니다.</p>'+
+ (t?'<h3>'+view.me+' · 잔액 '+t.cash+'억</h3>'+capPanel(t)+t.players.map(p=>roleMark(p.role)+p.name+' '+traitButtons(p)+' ('+p.until+'년까지)').join('　'):'')+
+ '<div class="row"><p>마감 대기　'+view.humans.filter(x=>!fa.done.includes(x)).join(' · ')+'</p>'+(!done?btn('finishFA','','FA 마감','hot'):'제출 완료')+'</div></section>'+
+ '<div class="grid">'+fa.agents.map(({p,from})=>{
+ const capOK=!t||canHire(t,p,from)
+ const slot=t?.players.find(x=>x.role===p.role),eligible=capOK&&!done&&slot?.debut===s.year&&!slot.signed&&t.cash>=price(t,p)
+ return '<section>'+headshot(p)+'<b>'+roleMark(p.role)+p.name+'</b> · '+p.role+' · '+p.age+'세 · 전 소속 '+from+'<p>기량 '+rating(p)+' · 연봉 '+p.salary+'억 · 첫해 '+(t?price(t,p):p.salary)+'억 '+(popular(p)?'★ 인기 ':'')+profileText(p,true)+'</p>'+Object.keys(p.mastery).map(chip).join('')+'<br>'+(capOK?'':'<p class="down">영입 시 샐러리캡 25억 초과</p>')+[1,2,3].map(n=>btn('signFA',p.name+'|'+n,n+'년 '+(from===view.me?'재계약':'영입'),'',!eligible)).join('')+'</section>'
+ }).join('')+'</div>'+offNews()
+}
+
+function fanReactions(m){
+ const w=m.side??m.pair.indexOf(m.win),l=1-w
+ if(w<0||!m.sets.length)return ''
+ const W=m.type==='GT'?['바론','장로'][w]:m.win,L=m.type==='GT'?['바론','장로'][l]:m.lose
+ const manager=id=>id+' '+(m.coaches?.[m.pair?.indexOf(id)]||coachName(s.teams[id]))
+ const roles=['탑','정글','미드','원딜','서폿'],rows=[],sets=m.sets
+ let hash=17
+ for(const ch of [m.id,W,L,...sets.map(z=>z.time)].join('/'))hash=(Math.imul(hash,31)+ch.charCodeAt(0))>>>0
+ const pick=options=>{hash=(Math.imul(hash,1664525)+1013904223)>>>0;return options[Math.floor(hash/4294967296*options.length)]}
+ const names=['직관러','새벽솔랭','용둥지','귀환중','탑은낭만','협곡기자','바위게','바론스틸','와드한개','풀세트요정','점멸없음','라인관리','픽창분석가','솔랭금지','롤붕이','무한재생']
+ function say(text,reply=false){
+ const name=pick(names);names.splice(names.indexOf(name),1)
+ rows.push('<div class="fanLine'+(reply?' fanReply':'')+'"><small>'+(reply?'↳ ':'')+name+'</small><span>'+text+'</span></div>')
+ }
+ const won=z=>(z.side??z.pair.indexOf(z.win))===w
+ const seq=sets.map(z=>won(z)?'승':'패').join(''),n=sets.length
+ const sweep=!seq.includes('패'),reverse=seq==='패승승'||seq==='패패승승승'
+ if(reverse)say(pick([seq+' ㅋㅋㅋㅋ 아니 이걸 뒤집네',W+' 팬들 중간에 끈 사람들 지금 다시보기부터 켜라','아까 '+L+' 이겼다고 글 쓴 사람 나와봐','와 '+seq+'… 오늘 경기 스포 당했어도 안 믿었다','이래서 넥서스 터져도 시리즈 끝날 때까진 모르는 거임']))
+ else if(sweep)say(pick([L+' 한 세트는 따겠지 했는데 걍 끝남','오늘 '+W+' 칼퇴 의지 뭐냐 ㅋㅋ','나 지금 왔는데 왜 벌써 끝났음?','이게 그 무실세트라는 거냐','다음 세트 기다리다가 스코어 보고 깨달음 ㅋㅋ',W+' 팬들 오늘은 혈압약 안 먹어도 되겠네']))
+ else if(n===m.bo)say(pick(['중립은 재밌는데 팬들은 살아있냐','꽉 채워 주셔서 감사합니다 두 팀 다 ㅋㅋ','오늘도 풀세트 보는 내가 승자다',seq+' 이거 응원하면서 본 사람 심장 괜찮음?','마지막 세트 전에 물 마시러 갔다가 서서 봄']))
+ else say(pick([seq+'… 한 판 내줘도 결국 '+W+'네','한 세트 더 갈 줄 알았는데 여기서 끝나네',L+' 한 판 가져올 때까지만 해도 몰랐다','결국 '+W+' 엔딩 ㅋㅋ']))
+ const highlights=[],wins=[]
+ let loserBonuses=0,complete=true
+ sets.forEach((z,i)=>{
+ let meta=0,links=0
+ if(z.lanes?.length!==5)complete=false
+ for(const [j,lane] of (z.lanes||[]).entries()){
+ const a=lane.values[w],b=lane.values[l],gap=a.total-b.total
+ if([a,b].some(x=>x.boost==null||x.synergy==null))complete=false
+ if(b.boost||b.synergy)loserBonuses++
+ if(a.boost)meta++
+ if(a.synergy)links++
+ if(won(z)&&gap>=3&&a.player&&b.player)highlights.push({a,b,gap,role:roles[j],k:i+1})
+ }
+ if(won(z))wins.push({meta,links})
+ })
+ const last=sets.at(-1)
+ if(last.lanes?.length===5){
+ const count=last.lanes.filter(x=>x.d===(w?-1:1)).length
+ if(count===5)say(pick(['마지막 판 다섯 라인 다 이긴 거 맞음? ㄷㄷ','막세트 5대0은 좀 무섭네','막판에 전 라인 차이를 진짜로 보네 ㅋㅋ']),true)
+ else if(count===3&&last.lanes.every(x=>x.d))say(pick(['막판 라인 하나만 뒤집혀도 결과 바뀌었네','마지막 판 3대2였음 ㄹㅇ 한 끗 차이','막세트 두 라인 이겨 놓고 진 게 아깝다']),true)
+ }
+ if(highlights.length){
+ const {a,b,gap,role,k}=highlights.sort((x,y)=>y.gap-x.gap)[0],p=a.player,q=b.player,c=chip(a.champ),d=chip(b.champ)
+ say(k+'세트 '+pick([p+' '+role+' GOAT ㅋㅋ',c+' 잡은 '+p+' 그냥 '+role+'의 신',p+'한테 '+c+' 풀어준 거 누구냐 진짜',role+' POG 한 표요 '+p+' 말고 누가 받음?',p+' 오늘 '+role+' 교과서 하나 썼네',p+' 시점 다시보기 어디서 봄?',c+' 이거 보고 솔랭 돌리러 감 ㅅㄱ',p+' 폼 뭐임 '+role+'에 혼자 패치 먼저 받았냐']))
+ say(pick([q+' 입장에선 '+d+' 픽한 순간부터 힘들었나 보네',role+' '+a.total+' 대 '+b.total+' 실화냐… '+q+' 이건 복기해야지',q+' 오늘 이 판은 좀 아쉽다 '+gap+'점 차는 너무 큼','상대가 '+p+'인 건 알겠는데 '+q+'도 이건 반성해야 됨',q+' 다음엔 '+d+' 말고 다른 카드 보자','근데 '+q+'도 '+role+'에서 '+gap+'점이나 밀릴 줄은 몰랐을 듯']),true)
+ if(a.advantage>0&&a.total-a.advantage<=b.total-(b.advantage||0))say(a.key+'으로 '+b.key+' 카운터 친 게 컸지',true)
+ else if(a.mastery>=3)say(pick(['숙련도 +'+a.mastery+' 보고 납득함','저게 장인픽이지 ㅋㅋ 숙련도만 +'+a.mastery]),true)
+ }
+ if(complete&&m.type!=='GT'){
+ const good=wins.filter(x=>x.links||x.meta),links=wins.filter(x=>x.links).length,total=wins.reduce((v,x)=>v+x.meta,0)
+ if(good.length>=2){
+ const reason=links>=2?'시너지 터진 판만 '+links+'승':'이긴 판에서 메타 챔 '+total+'픽'+(links?', 시너지 '+links+'세트':'')
+ say(manager(W)+' '+pick(['감독이 밴픽의 신이다 진짜','감독님 밴픽 강의 언제 여시나요','코칭스태프 오늘 밥값 제대로 했네','픽창부터 설계했구나 명장 인정','감독 밴픽으로 이기는 법을 아네'])+' · '+reason)
+ }
+ if(!loserBonuses)say(manager(L)+' '+pick(['감독님 우틀않도 한두 번이지…','밴픽 보는데 럼자오자레 생각남','감독님 혹시 지난 패치 보고 오셨나요','밴픽 끝나자마자 해설진 무슨 말 할지 궁금하더라','픽창에서부터 난이도 올리고 시작하네 ㅠ'])+' 메타 픽 0에 시너지도 0',good.length>=2)
+ }
+ if(m.draws?.length)say('동점 재경기만 '+m.draws.length+'번 ㅋㅋ 피어리스 밴픽 담당자 살려')
+ if(rows.length<3)say(pick(['다음 맞대결도 챙겨봐야겠다','이 매치 해설 복기 영상 기다리는 중','결과만 보지 말고 마지막 판은 꼭 봐라','오늘 승부예측 맞힌 사람 손','이제 양 팀 감독 인터뷰가 제일 궁금함','우리 팀 다음 상대 확인하고 왔다…']))
+ for(const [id,c] of Object.entries(m.calls||{}))say(c.success?manager(id)+' 감독 공약 지켰네 ㅋㅋ 팬 가입하러 간다':manager(id)+' 감독님 “'+calls[c.which]+'” 이거 누가 캡처 좀 ㅋㅋ')
+ return rows.join('')
+}
+function newsBatches(state){
+ const batches=[]
+ function add(stage,label,archive){
+ const games=stage.history
+ for(let i=0;i<games.length;i+=10){
+ const rows=games.slice(i,i+10)
+ if(rows.length===10||stage.champion||archive)batches.unshift({label:label+' · '+(1+i/10)+'턴',archive,rows})
+ }
+ }
+ if(state.cup)add(state.cup,'LCK CUP',true)
+ add(state,state.cup?'정규시즌':'LCK CUP',false)
+ return batches
+}
+function closedWindows(){
+ return (s.windows||[]).filter(name=>name!==s.market?.name).reverse()
+}
+function transferSummary(name){
+ const deals=(s.news||[]).filter(o=>o.window===name&&o.status==='성사')
+ const count=deals.reduce((n,o)=>n+o.names.flat().length,0)
+ return '<div class="marketRecap"><h3>'+name+' 이적시장 마감</h3><b>'+deals.length+'건 성사 · 선수 '+count+'명 이동</b>'+
+ (deals.map(o=>'<p>'+o.from+' → '+o.to+'　'+o.names[0].join(', ')+(o.cash>0?' + '+o.cash+'억':'')+'<br>'+o.to+' → '+o.from+'　'+o.names[1].join(', ')+(o.cash<0?' + '+(-o.cash)+'억':'')+'</p>').join('')||'<p>이번 시장에서는 성사된 거래가 없습니다.</p>')+'</div>'
+}
+function eventBlock(id,e,choices=false){
+ if(!e)return ''
+ const tone=e.kind===8?'choice':e.kind<4?'good':'bad'
+ const options=e.pending&&choices?'<div class="eventOpts">'+btn('event','fund','2억 지원 · D6'+(s.teams[id].players[2].signature===e.champ?' + 1':'')+' ≥ 4 숙련도 +1','',s.teams[id].cash<2||trainingRule(s.teams[id].players[2],e.champ).blocked)+btn('event','team','팀 훈련 · 전원 적응 −1경기 / 이번 턴 시너지 추가 +1')+btn('event','rest','휴식 · 폼 +1','',s.teams[id].players[2].form>=3)+'</div>':''
+ return '<article class="incident '+tone+'"><small>'+id+'　·　TURN '+e.n+'　'+(e.pending?'결정 대기':tone==='choice'?'결정 완료':tone==='good'?'호재':'악재')+'</small><h3>'+e.title+(e.player?'　'+e.player:'')+'</h3>'+(e.champ?chip(e.champ)+'　':'')+e.text+options+'</article>'
+}
+function eventNews(){
+ return clubSection('events','구단별 랜덤 이벤트',club=>{
+ const stage=(state,label)=>{
+ const groups=[state.turn?.incidents,...(state.eventLog||[])]
+ return groups.map(list=>{
+ const items=list?.[club]?eventBlock(club,list[club]):''
+ return items?'<details><summary>'+label+' · '+list[club].n+'턴</summary>'+items+'</details>':''
+ }).join('')
+ }
+ const items=stage(s,s.cup?'정규시즌':'LCK CUP')+(s.cup?stage(s.cup,'LCK CUP'):'')
+ return items||'아직 이벤트가 없습니다.'
+ })
+}
+
+function bestArticle(a){
+ const c=a.coach
+ return '<article class="bestTeam"><small>LCK　/　'+s.year+' 정규시즌</small><h2>'+a.round+'라운드 베스트 팀</h2><div class="bestGrid">'+a.players.map((p,i)=>{
+ const player=s.teams[p.id].players.find(x=>x.name===p.name)||{name:p.name}
+ return '<div>'+korean[i]+headshot(player)+'<strong>'+roleMark(lanes[i])+p.name+'</strong>'+p.id+'<b>POG '+p.pog+'회</b></div>'
+ }).join('')+'</div><footer>최다승 감독　'+c.name+' · '+c.id+'　'+c.w+'승</footer><small>POG 동률은 라인 승수, 누적 점수 차 순으로 선정합니다. 감독 승수가 같으면 세트 득실을 비교합니다.</small></article>'
+}
+function newsPage(){
+ const batches=newsBatches(s),windows=closedWindows()
+ const results=batches.map(({label,rows,archive},i)=>'<details '+(i?'':'open')+'><summary>'+(i?'':'지난 턴　')+label+'　·　'+rows.length+'경기</summary>'+rows.map(m=>
+ '<article><div class="row"><small>'+m.id+'</small><h3>'+m.pair[0]+'　'+m.score.join(' : ')+'　'+m.pair[1]+'</h3>'+btn(archive?'archive':'detail',m.id,'세트 기록')+'</div><b>'+m.win+' 승리</b>'+callLog(m)+fanReactions(m)+'</article>').join('')+'</details>').join('')
+ return Object.values(s.bestRounds||{}).reverse().map(bestArticle).join('')+(s.cup&&s.champion?hall(awards(s)):'')+offNews()+eventNews()+fanHeadlines()+'<div class="newsFeed"><section><h2>경기 결과</h2><p>가상 팬 댓글 · 경기 기록으로 생성한 반응입니다.</p>'+(results||'첫 턴이 끝나면 이곳에 경기 결과가 올라옵니다.')+'</section><section>'+(s.extensions?.length?'<h2>재계약 소식</h2>'+s.extensions.map(e=>'<p>'+e.id+' · '+e.name+'　'+e.years+'년 연장 · '+e.until+'년까지 · 연봉 '+e.salary+'억</p>').join(''):'')+'<h2>이적 소식</h2>'+(windows.map(transferSummary).join('')||'이적시장 마감 후 성사된 거래를 모아 보여드립니다.')+'</section></div>'
+}
+const tabs={practice:'연습실',office:'감독실',squad:'선수단',news:'뉴스',awards:'기록·시상식',schedule:'일정',standings:'순위표',players:'검색',market:'이적시장'}
+const initialTab=globalThis.location?.hash.slice(2)
+let squadPage=initialTab==='contracts'?'contracts':'info'
+let tab=initialTab==='contracts'?'squad':Object.hasOwn(tabs,initialTab)?initialTab:'practice'
+const initialSearch={query:'',club:'',role:'',sort:'기량',order:'desc'}
+const lookup={...initialSearch}
+const metrics=['나이','기량','포텐셜','시장가치',...attrs,'챔피언 수']
+function playerRows(){
+ const clean=x=>x.toLowerCase().replaceAll(' ','')
+ const q=clean(lookup.query)
+ const rows=[]
+ for(const id of s.ids){
+ const t=s.teams[id]
+ if(lookup.club&&lookup.club!==id)continue
+ for(const p of t.players){
+ if(lookup.role&&lookup.role!==p.role)continue
+ const champs=Object.keys(p.mastery)
+ if(q&&![p.name,p.realName,id,t.club,...champs].some(x=>x&&clean(x).includes(q)))continue
+ rows.push({id,p,stats:{나이:p.age,기량:rating(p),포텐셜:p.potential,시장가치:value(p),...p.ability,'챔피언 수':champs.length}})
+ }
+ }
+ const dir=lookup.order==='asc'?1:-1
+ return rows.sort((a,b)=>dir*(a.stats[lookup.sort]-b.stats[lookup.sort])||a.p.name.localeCompare(b.p.name))
+}
+function playerTable(){
+ const rows=playerRows()
+ const title=k=>'<th>'+btn('rankBy',k,k+(k===lookup.sort?(lookup.order==='asc'?' ↑':' ↓'):''),k===lookup.sort?'hot':'')+'</th>'
+ return '<div class="row"><b>'+rows.length+'명 · '+lookup.sort+' '+(lookup.order==='asc'?'낮은 순':'높은 순')+'</b><small>열 제목을 눌러 정렬 · 좌우 스크롤</small></div>'+
+ (rows.length?'<div class="playerScroll"><table><thead><tr><th>선수</th><th>구단</th><th>포지션</th>'+metrics.map(title).join('')+'<th>챔피언풀 · 숙련도</th></tr></thead><tbody>'+rows.map(({id,p,stats})=>
+ '<tr><td>'+headshot(p)+'<strong>'+roleMark(p.role)+p.name+'</strong><br>'+(p.realName||'')+' '+traitButtons(p)+'</td><td>'+id+'</td><td>'+korean[lanes.indexOf(p.role)]+'</td>'+
+ metrics.map(k=>'<td class="'+(k===lookup.sort?'sortedNum':'')+'">'+stats[k]+(k==='시장가치'?'억':'')+'</td>').join('')+
+ '<td><div class="searchPool">'+Object.entries(p.mastery).sort((a,b)=>b[1]-a[1]).map(([c,n])=>'<span>'+chip(c)+' +'+n+'</span>').join('')+'</div></td></tr>').join('')+'</tbody></table></div>':'<p>조건에 맞는 선수가 없습니다. 검색어나 필터를 변경해 주세요.</p>')
+}
+function playerSearch(){
+ const select=(field,label,choices)=>'<label>'+label+'<select data-lookup="'+field+'">'+choices.map(([v,name])=>'<option value="'+v+'" '+(lookup[field]===v?'selected':'')+'>'+name+'</option>').join('')+'</select></label>'
+ return '<section id="playerSearch"><div class="lookupBar"><label>검색어<input id="playerQuery" type="search" data-lookup="query" placeholder="선수명 · 실명 · 팀 · 챔피언"></label>'+
+ select('club','구단',[['','전체 구단'],...s.ids.map(x=>[x,x])])+select('role','포지션',[['','전체 라인'],...lanes.map((x,i)=>[x,korean[i]])])+
+ select('sort','정렬 기준',metrics.map(x=>[x,x]))+select('order','순서',[['desc','높은 순'],['asc','낮은 순']])+btn('clearLookup','','초기화')+'</div><div id="lookupResults">'+playerTable()+'</div></section>'
+}
+function updateLookup(){
+ const results=document.getElementById('lookupResults')
+ const left=results.querySelector('.playerScroll')?.scrollLeft||0
+ results.innerHTML=playerTable()
+ decorateTeams(results)
+ const scroll=results.querySelector('.playerScroll')
+ if(scroll)scroll.scrollLeft=left
+ document.querySelectorAll('[data-lookup]').forEach(el=>{if(el.value!==lookup[el.dataset.lookup])el.value=lookup[el.dataset.lookup]})
+}
+
+function teamLink(id,me){
+ return btn('teamRoster',id,id,'teamLink'+(id===me?' mine':''))
+}
+function scout(opponent){
+ const t=s.teams[opponent]
+ return '<section class="teamRoster">'+btn('close','닫기')+'<h2>'+opponent+' 선수단 · '+coachName(t)+' 감독</h2>'+(t.club?'<p>'+t.club+' · '+s.year+'.01.01 기준'+(t.id==='BRO'&&s.year===2027?' · 추가 계약 미드 SeTab (게임 미등록)':'')+'</p>':'')+'보유 자금 '+(t.cash??money.initial)+'억<div class="scroll"><table><tr><th>포지션<th>선수<th>나이<th>기량<th>포텐셜<th>시장가치<th>세트 승패<th>'+attrs.join('<th>')+'<th>챔피언풀 및 숙련도</tr>'+t.players.map((p,i)=>'<tr><td>'+korean[i]+'<td>'+headshot(p)+roleMark(p.role)+p.name+(p.realName?'<br>'+p.realName+' · '+p.birth:'')+'<br>'+profileText(p)+'<td>'+p.age+'<td>'+rating(p)+'<td>'+p.potential+'<td>'+value(p)+'억<td>'+(p.wins||0)+'–'+((p.games||0)-(p.wins||0))+'<td>'+attrs.map(k=>p.ability[k]).join('<td>')+'<td>'+Object.entries(p.mastery).map(([c,v])=>chip(c)+' +'+v).join('　')+'</tr>').join('')+'</table></div></section>'
+}
+
+let page=0
+function draftControls(m,a,me,can){
+ const select=a.ban||!can?'': '<select aria-label="픽할 선수" id="pos">'+s.teams[me].players.map((p,i)=>m.bySide[a.side][i]?'':'<option value="'+i+'">'+p.role+' '+p.name+'</option>').join('')+'</select>'
+ return '<div>'+select+' <input id="search" placeholder="챔피언 검색"></div>'+filters()+'<div id="champions" data-can="'+Number(can)+'"></div><div id="pages"></div>'
+}
+function filterChamps(){
+ const search=document.getElementById('search')
+ if(!search||search.closest?.('[hidden]'))return
+ const pos=document.getElementById('pos'),a=action(s),grid=document.getElementById('champions')
+ const mastery=pos?s.teams[a.owner].players[Number(pos.value)].mastery:{}
+ const cols=Math.max(3,Math.floor(grid.clientWidth/76)),rows=Math.max(1,Math.floor(grid.clientHeight/70)),size=cols*rows
+ const patch=s.turn?.patch||[]
+ const featured=pos?patch[Number(pos.value)]||[]:roleFilter?patch[lanes.indexOf(roleFilter)]||[]:patch.flat()
+ const list=pool.filter(c=>draftRole(c,roleFilter)&&c.replaceAll(' ','').includes(search.value.trim().replaceAll(' ',''))).sort((x,y)=>Number(featured.includes(y))-Number(featured.includes(x))||(mastery[y]??-1)-(mastery[x]??-1))
+ const total=Math.max(1,Math.ceil(list.length/size))
+ page=Math.max(0,Math.min(page,total-1))
+ grid.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))'
+ grid.style.gridTemplateRows='repeat('+rows+',minmax(0,1fr))'
+ grid.style.setProperty('--pic',Math.min(58,Math.max(20,Math.floor(grid.clientHeight/rows)-28))+'px')
+ grid.innerHTML=list.slice(page*size,(page+1)*size).map(c=>btn('choose',c,portrait(c)+c+(mastery[c]?' +'+mastery[c]:pos?' −1':''),featured.includes(c)?'hot':c in mastery?'gold':'',grid.dataset.can==='0'||!a.options.includes(c)||!!deadline&&deadline<=performance.now())).join('')||'검색 결과 없음'
+ document.getElementById('pages').innerHTML=btn('page',-1,'‹ 이전','',!page)+'　'+(page+1)+' / '+total+'　'+btn('page',1,'다음 ›','',page===total-1)
+ document.querySelectorAll('.slot').forEach(el=>el.classList.toggle('selected',!!pos&&el.dataset.team===a.owner&&el.dataset.lane===pos.value))
+}
+document.onchange=e=>{
+ if(e.target.id==='synergyGroup'){
+ synergyGroup=e.target.value
+ const list=root.querySelector('.synergyTraining .combos')
+ list.outerHTML=synergyList(currentView.me,true)
+ return
+ }
+ const key=e.target.dataset.newsclub
+ if(key){newsClubs[key]=e.target.value;render(currentView)}
+}
+document.oninput=e=>{if(e.target.dataset.lookup){lookup[e.target.dataset.lookup]=e.target.value;return updateLookup()}if(['search','pos'].includes(e.target.id)){page=0;filterChamps()}}
+if(typeof window!=='undefined')window.addEventListener('resize',filterChamps)
+let swapChoice=null
+function swapWeights(m,side,first,second){
+ const picks=[...m.bySide[side]]
+ if(first!=null)[picks[first],picks[second]]=[picks[second],picks[first]]
+ const draft={...m,bySide:m.bySide.map((v,i)=>i===side?picks:v)}
+ const rows=s.teams[m.pair[side]].players.map((p,i)=>{
+  const b=bonuses(s,draft,side,i,null)
+  const artisan=Number(p.traits?.includes('장인')&&b.mastery>=3)
+  return {...b,artisan}
+ })
+ return {rows,total:rows.reduce((sum,b)=>sum+b.extra,0)}
+}
+function swapPanel(m,me){
+ const own=m.pair.indexOf(me),can=own>=0&&currentView.manual.includes(me)
+ const focus=swapChoice?.key===phase?swapChoice.index:null
+ const now=m.pair.map((_,i)=>swapWeights(m,i))
+ const sign=x=>x>0?'+'+x:String(x)
+ const diff=(a,b)=>a+' → '+b+' ('+sign(b-a)+')'
+ const weights=b=>'숙련도 '+sign(b.mastery)+' · <span style="color:'+(b.boost?'#ffcf47':'#a6b7cd')+'">메타 +'+b.boost+'</span> · 장인 +'+b.artisan+' · 시너지 +'+b.synergy
+ const card=(side,i)=>{
+ const id=m.pair[side],p=s.teams[id].players[i],ch=m.bySide[side][i]
+ const selected=side===own&&focus===i
+ const base=now[side],b=base.rows[i]
+ let preview=''
+ if(side===own&&can&&focus!=null&&!selected){
+  const after=swapWeights(m,side,focus,i)
+  preview='<small class="swapDelta">교환 후 '+weights(after.rows[i])+'<br>'+p.name+' '+diff(b.extra,after.rows[i].extra)+' · '+s.teams[id].players[focus].name+' '+diff(base.rows[focus].extra,after.rows[focus].extra)+'<br>팀 합계 '+diff(base.total,after.total)+'</small>'
+ }
+ const body=headshot(p)+'<span>'+roleMark(p.role)+p.name+' · 총 '+sign(b.extra)+'<br>'+chip(ch)+'<small>'+weights(b)+'</small>'+preview+'</span>'
+ return side===own&&can?btn('swapSeat',i,body,'swapCard '+(selected?'picked':'')):'<div class="swapCard">'+body+'</div>'
+ }
+ return '<div id="swapPanel"><div id="draftTime"><strong>20초</strong>　픽 스왑</div><p>'+(can?'내 선수 두 명을 차례로 눌러 챔피언을 교환하세요. 여러 번 바꿀 수 있어요.':'양 팀의 픽 배치를 확인하는 중입니다.')+' 총 가중치는 특성(±2)과 적응 페널티를 포함하며 운영 선택과 상성은 제외합니다.</p><div class="swapGrid">'+m.pair.map((id,i)=>'<b>'+id+(i===own?' · 내 팀':'')+' · 총 '+sign(now[i].total)+'</b>').join('<span>라인</span>')+korean.map((lane,i)=>card(0,i)+'<span>'+lane+'</span>'+card(1,i)).join('')+'</div></div>'
+}
+function matchPanel(m,a,me,waiting){
+ if(currentView.clock?.swap)return swapPanel(m,me)
+ const can=waiting&&me===a.owner&&!blocked(s)
+ const label=a.plan?(can?'전술 선택 · 상대 전술 비공개':'전술 제출 대기'):'<span role="status" class="draftPhase '+(a.ban?'ban':'pick')+'">'+(a.ban?'밴 페이즈':'픽 페이즈')+'</span>'+a.owner+' · '+(m.bans.length+m.picks.length+1)+'/20'+nextDraft(m)
+ const timer=(deadline?'<div id="draftTime"><strong>'+(a.plan?'2:00':'30초')+'</strong>　':'<div>')+label+(m.draws.at(-1)?.number===m.sets.length+1?' · 동률 재경기':'')+'</div>'
+ const content=a.plan?(can?tactics(m,a,me):'<h3>상대 팀의 선택을 기다리고 있습니다.</h3>'):draftControls(m,a,me,can)
+ if(a.plan)return '<div class="strategyWrap">'+timer+content+'</div>'
+ if(mobileDraft?.matches){
+ const strip='<div class="comboStrip">'+draftPairs(m,me).map(({x,y,n})=>btn('links',n,portrait(x)+'🔗'+portrait(y),'trained')).join('')+'</div>'
+ return mobileBoard(m,timer+draftTrack(m)+content+strip+'<div>'+btn('links',0,'🔗 시너지')+btn('locks',0,'피어리스 제한 '+a.locked.length+'개')+(m.sets.length?btn('last',0,'직전 세트 결과'):'')+'</div>')
+ }
+ const tabs='<div class="deskTabs">'+btn('desk','choose','챔피언 선택',deskTab==='choose'?'hot':'')+btn('desk','synergy','시너지',deskTab==='synergy'?'hot':'')+btn('locks',0,'피어리스 제한 '+a.locked.length+'개')+(m.sets.length?btn('last',0,'직전 세트 결과'):'')+'</div>'
+ return board(m,timer+draftTrack(m)+tabs+'<div class="deskContent" '+(deskTab==='choose'?'':'hidden')+'>'+content+'</div><div class="deskLinks" '+(deskTab==='choose'?'hidden':'')+'>'+synergyList(me,false,m)+'</div>')
+}
+function decorateTeams(container){
+ if(!document.createTreeWalker)return
+ const matcher=new RegExp('\\b('+s.ids.join('|')+')\\b','g')
+ const walker=document.createTreeWalker(container,NodeFilter.SHOW_TEXT)
+ const texts=[]
+ while(walker.nextNode()){
+ const node=walker.currentNode
+ if(!node.parentElement.closest('option,svg,.teamLabel')&&node.data.match(matcher))texts.push(node)
+ }
+ for(const node of texts){
+ const parts=node.data.split(matcher)
+ const fragment=document.createDocumentFragment()
+ parts.forEach((id,i)=>{
+ if(i%2===0){fragment.append(id);return}
+ const label=document.createElement('span'),img=document.createElement('img')
+ label.className='teamLabel'
+ img.alt=''
+ img.src='/logos/'+id+(id==='DNS'?'.webp':'.png')
+ label.append(img,id)
+ fragment.append(label)
+ })
+ node.replaceWith(fragment)
+ }
+}
+
+function kickButton(view,n,team){
+ return '<button class="danger" data-c="kick" data-label="'+(team||'참가자 '+(n+1))+'" data-x="'+view.version+':'+n+'">강퇴</button>'
+}
+function participants(view){
+ return (view.room||view.humans.map(team=>({team,mine:team===view.me}))).map((p,n)=>
+ '<div class="row"><strong>'+(p.team||'참가자 '+(n+1))+'</strong>'+(p.mine?'<small>♛ 방장</small>':kickButton(view,n,p.team))+'</div>').join('')
+}
+let coachDraft
+function lobbyScreen(view){
+ const old=document.getElementById('coachInput'),focus=old&&document.activeElement===old
+ if(old&&!old.disabled)coachDraft=old.value
+ const room=view.room,i=room.findIndex(p=>p.mine),self=room[i],all=room.every(p=>p.ready&&p.team)
+ root.innerHTML='<div id="lobby"><small>LCK MANAGER　/　LCK CUP '+(s.teams.T1?.season||'')+'</small><h1>게임 대기실</h1><p>감독 이름과 팀을 정한 뒤 준비해 주세요. 남은 팀은 2027 시즌 감독 이름으로 AI가 운영합니다.</p>'+
+ (self?'<label>감독 이름　<input id="coachInput" style="width:190px" maxlength="12" placeholder="감독 이름 입력 (1~12자)" '+(self.ready?'disabled':'')+'></label>':'')+
+ '<div class="roomGrid"><section><h3>팀 선택</h3><div class="seats">'+s.ids.map(id=>{
+ const n=room.findIndex(p=>p.team===id)
+ return btn('seat',id,'<strong>'+id+'</strong><small>평점 '+strength(s,id).toFixed(1)+'</small><span>'+(n<0?staff[id]+' · AI':n===i?'내 팀':room[n].name||'선택 중')+'</span>',n===i?'mine':'',!self||self.ready||n>=0)
+ }).join('')+'</div></section><section><h3>참가 감독　'+room.length+' / 10</h3>'+
+ room.map((p,n)=>'<div class="member"><b>'+(n?'':'♛ 방장 ')+(p.name||'감독 '+(n+1))+(p.mine?' (나)':'')+'</b><span>'+(p.team||'선택 중')+'</span><small>'+(p.ready?'✓ 준비 완료':'대기 중')+'</small>'+(view.isHost&&!p.mine?kickButton(view,n,p.team):'')+'</div>').join('')+
+ '<p>'+(!self?'대기실이 가득 찼습니다.':!self.team?'원하는 팀을 선택하세요.':!self.ready?'준비 전에는 팀을 바꿀 수 있습니다.':!all?'다른 감독의 준비를 기다리고 있습니다.':i?'방장의 시작을 기다리고 있습니다.':'모두 준비됐습니다. 게임을 시작하세요.')+'</p>'+
+ (self?btn('roomReady',self.ready?'no':'yes',self.ready?'준비 취소':'준비 완료','hot',!self.team):'')+
+ (i===0?btn('startGame','','게임 시작','gold',!all):'')+
+ '<p>접속이 60초간 끊기면 퇴장 처리되며 다음 입장자가 방장을 맡습니다.</p></section></div></div>'
+ const input=document.getElementById("coachInput")
+ if(input){input.value=self.ready?self.name:coachDraft??self.name??localStorage.coachName??"";if(focus)input.focus()}
+}
+let draftPreference
+function reviewId(view){return [view.roundId,view.s.year,view.me,view.s.review?.key].join('|')}
+function nextDirect(view){
+ return draftPreference?.key===reviewId(view)?draftPreference.direct:view.manual.includes(view.me)
+}
+function nextDraftControl(view){
+ const {me,manual,s}=view
+ if(!s.review.pending.includes(me))return me&&s.live.sets.at(-1).pair.includes(me)?'<span>다음 세트 밴픽 · '+(manual.includes(me)?'직접':'자동')+'</span>':''
+ const direct=nextDirect(view)
+ return '<button type="button" role="switch" aria-checked="'+direct+'" class="nextDraft" data-c="toggleNext" data-x="'+s.review.key+'">다음 세트 밴픽　<span>직접</span><span>자동</span></button>'
+}
+let revealTimer,revealing
+function matchToken(m,season){
+ return [currentView.roundId,s.year,season?'league':'cup',m.id].join('/')
+}
+function forecastShare(left,right){
+ return left===right?50:Math.round(1000*left/(left+right))/10
+}
+function previewPool(p){
+ const meta=new Set(s.turn?.patch?.[lanes.indexOf(p.role)]||[])
+ const entries=Object.entries(p.mastery||{}).sort((a,b)=>b[1]-a[1])
+ return '<tr class="poolRow"><td colspan="7"><div class="previewPool"><small>챔피언풀</small>'+
+ (entries.map(([name,level])=>'<span class="poolPick"'+(meta.has(name)?' data-meta="true" title="이번 패치 메타 챔피언"':'')+'>'+portrait(name)+signatureMark(p,name)+name+' <b>+'+level+'</b></span>').join('')||'없음')+'</div></td></tr>'
+}
+function matchPreview(m,pending){
+ const [a,b]=m.pair,ratings=m.pair.map(id=>Number(strength(s,id).toFixed(1)))
+ const pct=forecastShare(...ratings)
+ const teams=m.pair.map((id,i)=>{
+ const rows=s.teams[id].players.map((p,j)=>'<tr><td><div class="lineInfo">'+headshot(p)+'<div><small>'+korean[j]+'</small> <strong>'+roleMark(p.role)+p.name+'</strong><br>'+profileText(p)+'</div></div></td><td><b>'+rating(p)+'</b></td>'+attrs.map(k=>'<td>'+p.ability[k]+'</td>').join('')+'<td>'+p.potential+'</td></tr>'+previewPool(p)).join('')
+ return '<article><div class="row"><h2>'+id+'</h2><b>'+coachName(s.teams[id])+' 감독</b><strong>팀 평점 '+ratings[i].toFixed(1)+'</strong><small>'+(pending.includes(id)?'준비 중':'준비 완료')+'</small></div><table><thead><tr><th>선수</th><th>기량</th>'+attrs.map(k=>'<th>'+k+'</th>').join('')+'<th>포텐셜</th></tr></thead><tbody>'+rows+'</tbody></table></article>'
+ }).join('')
+ return '<div class="matchOdds"><div class="row"><strong>'+a+'　'+pct.toFixed(1)+'%</strong><b>승부예측</b><strong>'+b+'　'+(100-pct).toFixed(1)+'%</strong></div><div class="oddsBar"><div style="width:'+pct+'%"></div></div><small>두 팀의 평점 비율로 계산한 예상 승률입니다. 경기 결과에는 영향을 주지 않습니다.</small></div><div class="preTeams">'+teams+'</div>'
+}
+function instantControl(m){
+ const key=matchToken(m,!!s.cup),on=localStorage.instantMatch===key
+ return '<div class="row">'+btn('instant',key,'세트 결과 바로보기 · '+(on?'켜짐':'꺼짐'),on?'hot':'')+'<small>내 화면 · 이번 경기만</small></div>'
+}
+function finishReveal(){
+ if(!revealing)return
+ localStorage.revealedSet=revealing.key
+ clearTimeout(revealTimer)
+ revealing=null
+ render(currentView)
+}
+function showLanes(m,season){
+ const z=m.sets.at(-1),token=matchToken(m,season),key=token+'/'+m.sets.length
+ if(!z?.lanes?.length||localStorage.instantMatch===token||localStorage.revealedSet===key)return false
+ if(revealing?.key!==key)revealing={key,start:Date.now()}
+ const elapsed=Date.now()-revealing.start
+ const count=Math.min(5,Math.floor(elapsed/1450)+1)
+ if(elapsed>=7250){localStorage.revealedSet=key;revealing=null;return false}
+ const points=[0,0]
+ const cards=z.lanes.map((lane,i)=>{
+ const role='<small>'+korean[i]+'</small>'
+ if(i>=count)return '<div class="laneCard waiting"><div>—</div>'+role+'<div>—</div></div>'
+ if(lane.d)points[lane.d>0?0:1]++
+ const side=j=>{
+ const x=lane.values[j]
+ return '<div class="'+(lane.d===(j?-1:1)?'laneLead':'')+'">'+chip(x.champ)+' '+x.player+' · '+x.key+' <strong>'+x.total+'</strong>'+dayResult(x)+'</div>'
+ }
+ return '<div class="laneCard">'+side(0)+'<div>'+role+'<br><b>'+(lane.d===0?'무승부':z.pair[lane.d>0?0:1]+' 승')+'</b></div>'+side(1)+'</div>'
+ }).join('')
+ root.innerHTML='<header><div><small>'+m.id+' · SET '+m.sets.length+'</small><h2>라인별 결과　'+count+' / 5</h2></div>'+btn('skipReveal',key,'스킵 ▸▸','hot')+'</header><section class="laneReveal"><h2>'+z.pair.join('　'+points.join(' : ')+'　')+'</h2>'+cards+'</section>'
+ revealTimer=setTimeout(()=>{if(revealing?.key===key)render(currentView)},Math.max(1,count*1450-elapsed))
+ return true
+}
+
+function showRoundNews(){
+ if(!currentView||currentView.room||modal.open||!Object.hasOwn(tabs,pageKey))return false
+ for(const a of Object.values(s.bestRounds||{})){
+ const key=['bestTeam',currentView.roundId,s.year,a.round,currentView.me].join('|')
+ if(localStorage[key])continue
+ modal.innerHTML=bestArticle(a)+btn('close','확인',undefined,'hot')
+ decorateTeams(modal);modal.showModal();localStorage[key]='1'
+ return true
+ }
+ return false
+}
+if(typeof window!=='undefined')modal.addEventListener('close',()=>{if(!removed&&!showRoundNews()&&currentView&&!currentView.room)showPatchNews(currentView)})
+function render(view){
+ clearTimeout(revealTimer)
+ hideTrait()
+ if(modal.open&&modal.querySelector('[data-c=kick]')&&currentView?.version!==view.version)modal.close()
+ if(currentView&&(currentView.roundId!==view.roundId||currentView.s.year!==view.s.year)){
+ if(modal.open)modal.close()
+ tab='practice';watching=null;deal={slots:[],cash:0};edits.length=0
+ delete localStorage.lckResult;delete localStorage.patchSeen
+ }
+ const settings=view.isHost?btn('hostSettings','','⚙ 설정','settingsTab'):''
+
+ if(view.room){currentView=view;pageKey="lobby";lobbyScreen(view);if(settings)root.querySelector("#lobby").insertAdjacentHTML("afterbegin",settings);decorateTeams(root);return}
+ renderScreen(view)
+ const pairPanel=modal.open&&modal.querySelector('#draftPairs')
+ if(pairPanel){
+  if(!s.live||currentView.clock?.swap||s.live.picks.length===10)modal.close()
+  else pairPanel.innerHTML=synergyList(view.me)
+ }
+ if(settings)(root.querySelector('header')||root).insertAdjacentHTML('beforeend',settings)
+ decorateTeams(root)
+ if(typeof window!=='undefined'&&showRoundNews())return
+ showPatchNews(view)
+}
+function showPatchNews(view){
+ if(typeof window!=='undefined'&&view.me&&s.turn?.patch&&!s.market&&!s.champion&&pageKey==='practice'){
+ const key=[s.year,patchNumber(s),...s.turn.patch.flat()].join('|')
+ if(localStorage.patchSeen!==key&&!modal.open){
+ localStorage.patchSeen=key
+ modal.innerHTML='<h2>패치 '+patchNumber(s)+' · 메타 챔피언</h2><p>20경기마다 변경됩니다. 이번 패치에서 아래 챔피언을 픽하면 +2를 받습니다.</p>'+patchView()+btn('close','확인',undefined,'hot')
+ modal.showModal()
+ }
+ }
+}
+function renderScreen(view){
+ const previous=currentView?.s
+ if(previous?.market&&!view.s.market){tab='practice';deal={slots:[],cash:0}}
+ currentView=view
+ const {me,humans,manual}=view
+ const a=action(s),m=s.live,{points:p,groups,diff}=s.cup?{points:[0,0],diff:[0,0]}:stats(s),g=s.winnerGroup??(p[0]===p[1]&&diff[0]===diff[1]?-1:Number(p[0]<p[1]||p[0]===p[1]&&diff[0]<diff[1]))
+ const team=x=>x+' · '+strength(s,x).toFixed(1)
+ if(a.plan&&phase){
+ const side=m.pair.indexOf(me)
+ a.owner=side>=0&&manual.includes(me)?me:'양 팀'
+ }
+ const waiting=!!s.ready||!!s.review||!!phase||(m?manual:humans).includes(a.owner)
+ const live=m&&!blocked(s)
+ if(!live||watching!==m.id)watching=null
+ const review=s.review&&m?.sets.at(-1)
+ const playing=live&&(review?review.pair:m.pair).includes(me)
+ const match=playing||!!watching
+ if(s.fa){if(modal.open)modal.close();currentView=view;pageKey='fa';root.innerHTML=freeAgency(view);return}
+ if(!localStorage.lckResult&&previous&&previous.year===s.year&&view.me){
+ const archive=!previous.cup&&s.cup
+ const games=(archive||s).history.slice(previous.history.length)
+ const mine=games.findLast(z=>z.pair.includes(view.me))
+ if(mine)localStorage.lckResult=JSON.stringify({id:mine.id,season:!!previous.cup})
+ }
+ const pending=JSON.parse(localStorage.lckResult||'null')
+ const source=pending?.season?(s.cup?s:null):(s.cup||s)
+ const result=pending&&source?.history.find(z=>z.id===pending.id)
+ if(!result){
+ if(match)localStorage.lckResult=JSON.stringify({id:m.id,season:!!s.cup})
+ else delete localStorage.lckResult
+ }
+ if(match)tab='practice'
+ const key=result?'result/'+result.id:review&&match?'set/'+s.review.key:match?'match/'+m.id:tab
+ if(pageKey!==key){
+ roleFilter="";deskTab="choose"
+ pageKey=key
+ if(typeof window!=='undefined'){
+ window.history.replaceState(null,'','#/'+key)
+ window.scrollTo(0,0)
+ if(modal.open)modal.close()
+ document.title=(result?'경기 결과':match?m.pair.join(' vs '):tabs[tab])+' | LCK MANAGER'
+ }
+ }
+ if(result){
+ if(showLanes(result,pending.season))return
+ const z=result
+ const title=z.win===me?'승리':z.lose===me?'패배':z.win+' 승리'
+ const confirm=btn('ack','확인','확인','hot')
+ root.innerHTML='<header><div><small>'+(pending.season?'LCK 정규시즌':'LCK CUP')+'　/　'+z.id+'　BO'+z.bo+'</small><h1>경기 결과</h1></div>'+confirm+'</header>'+
+ '<section style="text-align:center"><h2>'+title+'</h2><h1>'+z.pair.join('　'+z.score.join(' : ')+'　')+'</h1><p>'+z.win+' 승리</p></section>'+
+ callLog(z)+z.sets.map((set,i)=>'<section><div class="row"><h3>SET '+(i+1)+'　<b>'+set.win+' 승</b></h3>'+clock(set.time)+'</div>'+report(set)+'</section>').join('')+
+ '<div style="text-align:center">'+confirm+'</div>'
+ return
+ }
+ let html='<header><div><small>LCK MANAGER　'+s.year+' /　 '+(s.cup?'LCK 정규시즌':'LCK CUP')+'</small>'+(match?'<h1>'+m.pair.join(' vs ')+'</h1>':'')+'</div><div>감독 '+humans.length+' / 10　'+(me?'<b>'+me+' · '+coachName(s.teams[me])+' 감독</b>'+(s.review?'':btn('manual','밴픽 '+(manual.includes(me)?'직접':'자동'))):'관전 중')+'</div></header>'
+ if(s.ready&&match){
+ const pending=s.ready.pending
+ const control=pending.includes(me)?btn('ready',s.ready.key,'준비 완료','hot'):playing?'<b>상대 팀의 준비를 기다리고 있습니다.</b>':btn('office','연습실로 돌아가기')
+ root.innerHTML=html+'<section><small>'+m.id+'　BO'+m.bo+'</small>'+patchView()+matchPreview(m,pending)+instantControl(m)+callChoices(m,me)+'<div class="row">양 팀이 준비되면 밴픽이 시작됩니다.'+control+'</div></section>'
+ return
+ }
+ if(review&&match){
+ if(showLanes(m,!!s.cup))return
+ const pending=s.review.pending
+ const status=review.pair.map(id=>id+'　'+(pending.includes(id)?'확인 대기':'확인 완료')).join('　　 ')
+ const control=pending.includes(me)?btn('setAck',s.review.key,'확인','hot'):playing?'<b>상대 팀의 확인을 기다리고 있습니다.</b>':btn('office','연습실로 돌아가기')
+ root.innerHTML='<header><div><small>'+m.id+'　BO'+m.bo+'</small><h1>'+m.sets.length+'세트 결과</h1></div><div class="row">'+nextDraftControl(view)+control+'</div></header>'+
+ '<section style="text-align:center"><h2>'+review.win+' 승리</h2><h1>'+review.pair.join('　'+m.score.join(' : ')+'　')+'</h1><p>경기 시간 '+clock(review.time)+'</p>'+report(review)+'</section>'+
+ '<section class="row"><div>'+status+'<p>확인을 누르면 밴픽 방식이 저장됩니다. 양 팀 확인 후 다음 세트가 시작됩니다.</p></div>'+control+'</section>'
+ return
+ }
+ if(match){
+ const control=!playing?btn('office','연습실로 돌아가기'):''
+ const play=me&&!waiting?btn('one','한 경기 진행',undefined,'hot'):''
+ page=0
+ root.innerHTML='<div class="arena"><header><b>'+m.id+'　BO'+m.bo+'　SET '+(m.sets.length+1)+'</b><span>같은 라인 메타 +2</span>'+patchView(true)+'<div>'+control+play+(me&&!phase?btn('manual','밴픽 '+(manual.includes(me)?'직접':'자동')):'관전 중')+'</div></header>'+matchPanel(m,a,me,waiting)+'</div>'
+ return
+ }
+ const turn=s.turn
+ const pendingTeams=Object.entries(turn?.ap||{}).filter(([,n])=>n).map(([id,n])=>id+' '+n+(turn.incidents?.[id]?.pending?' (이벤트)':''))
+ const stage=s.market?s.market.name:a.done?'시즌 종료':m?m.id+' · '+m.pair.join(' vs ')+' · BO'+m.bo+'　'+m.score.join(' : '):a.owner+' · '+a.label
+ let buttons=''
+ if(s.market)buttons=btn('tab','market','이적시장','hot')
+ else if(a.done)buttons=btn('tab','awards','시상식','hot')
+ else{
+ if(me&&!waiting&&!blocked(s))buttons=btn('one','한 경기 진행')+btn('run','이번 턴 진행',undefined,'hot')
+ if(live)buttons+=btn('watch','경기 관전')
+ if(tab!=='practice'&&(!m||blocked(s)))buttons+=btn('tab','practice',!m?'지명 화면':'연습실','hot')
+ }
+ const status=turn&&!a.done&&!s.market?'턴 진행 · TURN '+turn.n+' · '+s.history.length%10+'/10경기'+(view.simultaneous>1?' · 동시 진행 '+view.simultaneous+'경기':'')+' · 행동력 '+(turn.ap[me]||0)+'/3':'턴 진행'
+ html='<div class="turnBar"><div><b>'+status+'</b>　'+stage+(pendingTeams.length&&!s.market&&!a.done?'<div class="pendingClubs">행동 대기　'+pendingTeams.join(' · ')+'</div>':'')+'</div><div>'+buttons+'</div></div>'+html
+ const incoming=s.market?.offers.filter(o=>o.to===me&&o.status==='대기'||o.from===me&&o.status==='최종 확인 대기').length||0
+ html+='<nav>'+Object.entries(tabs).map(([id,label])=>id==='squad'?squadMenu():btn('tab',id,label+(id==='market'&&incoming?' ('+incoming+')':''),tab===id?'hot':'')).join('')+'</nav>'
+ if(tab==='awards'){root.innerHTML=html+awardScreen(view);return}
+ if(tab==='news'){root.innerHTML=html+newsPage();return}
+ if(tab==='practice'&&closedWindows().length){
+ const last=closedWindows()[0],stamp=view.roundId+'-'+s.year+'-'+last
+ if(localStorage.marketRead!==stamp)html+='<section>'+transferSummary(last)+btn('readMarket',stamp,'확인','hot')+btn('tab','news','뉴스 보기')+'</section>'
+ }
+ if(tab==='squad'){root.innerHTML=html+squad(me);return}
+ if(tab==='market'){root.innerHTML=html+transfers(me);return}
+ if(tab==='players'){
+ const prior=document.getElementById('playerQuery'),focused=prior&&document.activeElement===prior
+ const pos=prior?.selectionStart,scroll=prior&&root.querySelector('.playerScroll')
+ root.innerHTML=html+playerSearch()
+ const field=document.getElementById('playerQuery')
+ field.value=lookup.query
+ if(focused){field.focus({preventScroll:true});field.setSelectionRange(pos,pos)}
+ const next=root.querySelector('.playerScroll')
+ if(next&&scroll){next.scrollTop=scroll.scrollTop;next.scrollLeft=scroll.scrollLeft}
+ return
+ }
+ 
+ if(tab==='office'){root.innerHTML=html+coachOffice(me);return}
+ if(tab==='practice'){
+ if(s.market){
+ root.innerHTML=html+'<section class="row"><b>'+s.market.name+' · 이적시장</b><span>모든 감독이 협상을 마치면 일정이 이어집니다.</span>'+(s.market.done.includes(me)?'협상 종료':btn('finish','협상 종료'))+'</section>'+development(me)
+ return
+ }
+ if(a.done)html+='<section><small>CHAMPION</small><h2>'+s.champion+'</h2>최종 순위　'+s.placement.join(' › ')+(s.cup?btn('tab','awards','시상식 · 다음 시즌','hot'):'')+'</section>'
+ if(!a.done&&!m){
+ html+='<section><h3>'+a.owner+' · '+a.label+'</h3>'
+ html+=a.options.map(x=>btn('choose',x,s.ids.includes(x)?team(x):x,'',me!==a.owner)).join('')
+ html+='</section>'
+ }
+ if(s.history.at(-1)?.sets.at(-1)?.lanes)html+=btn('detail',s.history.at(-1).id,'직전 경기 결과 · '+s.history.at(-1).win+' 승')
+ if(!a.done)html+=eventBlock(me,s.turn?.incidents?.[me],true)+patchPanel(me)
+ if(me&&s.turn){
+ const current=s.turn.logs[me]||[],prior=s.previousActions?.[me]||[]
+ const entries=current.length?current:prior
+ html+='<section class="outcomes"><div class="row"><h3>행동 결과</h3><b>'+(current.length||!prior.length?'이번 턴':'이전 턴')+'　'+entries.length+' / 3</b></div>'+
+ (entries.length?entries.map((log,i)=>'<div class="outcome"><b>0'+(i+1)+'</b><span>'+log.replace(/훈련 ([^·]+?) · (D6|확정)/,(_,c,d)=>'훈련 '+chip(c)+' · '+d)+'</span></div>').reverse().join(''):'<p>코칭, 분석, 훈련을 진행하면 여기에 결과가 표시됩니다.</p>')+'</section>'
+ }
+ if(!s.turn?.incidents?.[me]?.pending)html+=development(me)
+ const recent=me&&s.history.findLast(z=>z.pair.includes(me))
+ if(recent)html+='<section class="row"><div><small>최근 경기</small><h3>'+recent.pair.join('　'+recent.score.join(' : ')+'　')+'　'+(recent.win===me?'승리':'패배')+'</h3></div>'+btn('detail',recent.id,'세트별 결과')+'</section>'
+ root.innerHTML=html;return
+ }
+ if(s.cup){root.innerHTML=html+seasonView(me);return}
+ if(tab==='standings'){
+ html+='<div class="row"><b>BARON　'+p[0]+'</b>'+(s.winnerGroup!=null||Math.max(...p)>=16?['바론','장로'][g]+' 승리 확정':'그룹 포인트 · '+(p[0]+p[1])+' / 30')+'<b>'+p[1]+'　ELDER</b></div><i class="bar"><i style="width:'+(p[0]+p[1]?100*p[0]/(p[0]+p[1]):50)+'%"></i></i><div class="grid">'
+ html+=groups.map((rows,j)=>'<section><h3>'+['바론','장로'][j]+' 그룹</h3><table><tr><th>순위<th>팀<th>시드<th>승–패<th>득실<th>기여<th>예상 진출</tr>'+rows.map(t=>{
+ const r=s.ranks?s.ranks[j].indexOf(t.id)+1:t.localRank
+ return '<tr class="'+(s.out.includes(t.id)?'out':'')+'"><td>'+r+'<td>'+teamLink(t.id,me)+'<td>'+t.seed+'<td>'+t.w+'–'+t.l+'<td>'+t.d+'<td>'+t.p+'<td>'+(g<0?'—':g===j?r<=2?'PO R2':'PI':r===1?'PO R1':r===5?'탈락':'PI')+'</tr>'
+ }).join('')+'</table></section>').join('')+'</div>'
+ root.innerHTML=html;return
+ }
+ if(s.groups.flat().length<10){root.innerHTML=html+'<section>그룹 지명식이 끝나면 일정이 표시됩니다.</section>';return}
+ if(s.groups.flat().length===10)html+='<section><details '+(s.history.length<25?'open':'')+'><summary>그룹 일정 및 기록</summary>'+[1,2,3].map(w=>'<h3>'+(w===3?'SUPER WEEK · BO5':'WEEK '+w+' · BO3')+'</h3>'+schedule(s).filter(x=>x.week===w).map(x=>{
+ const z=s.history.find(y=>y.id===x.id)
+ return btn('detail',x.id,x.pair.join(z?' '+z.score.join(':')+' ':' vs '),w===3?'gold':'',!z)
+ }).join('')).join('')+'</details>'+s.history.filter(x=>x.type.includes('T')).map(x=>btn('detail',x.id,x.id+' '+x.score.join(':'))).join('')+'</section>'
+ const scroll=[...document.querySelectorAll('.scroll')].map(x=>x.scrollLeft)
+ root.innerHTML=html+tree(true)+tree(false)
+ document.querySelectorAll('.scroll').forEach((x,i)=>x.scrollLeft=scroll[i]||0)
+}
+sync();setInterval(()=>sync(),650);setInterval(tick,100)
+</script></html>
